@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Games · Henry Heligas</title>
+<meta name="description" content="Planning problems you can play.">
+<link rel="icon" href="../catchment/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Henry Heligas">
+<meta property="og:description" content="Models, maps and games about where a city puts things.">
+<meta property="og:image" content="https://henryheligas.us/catchment/og.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="name" href="../">Henry Heligas</a>
+    <span class="motto">Design with data</span>
+    <nav aria-label="Site"><a href="../research/">Research</a><a href="../tools/">Tools</a><a href="../teaching/">Teaching</a><a href="../praxis/">Praxis</a><a href="../games/" aria-current="page">Games</a><a href="#contact">Contact</a></nav>
+  </header>
+
+  <p class="crumb"><a href="../">Henry Heligas</a> / Games</p>
+  <main>
+    <div class="row">
+      <div class="left" id="games">
+        <section class="today" id="today" aria-labelledby="today-h">
+          <h2 class="head" id="today-h">Games <small id="t-no">Play</small></h2>
+          <p class="lead">Interactive experiments: planning problems you can play.</p>
+          <p class="area"><i class="sw sw-today" aria-hidden="true"></i><span id="t-area">Chicago</span></p>
+          <p id="t-text">Today's Catchment board. One real Chicago neighborhood a day and a handful of schools. Place them to reach as many kids as you can.</p>
+          <p class="status" id="t-status" hidden></p>
+          <a class="go" id="t-play" href="../catchment/">Play today’s board</a>
+        </section>
+      <figure class="right board" id="board">
+        <div class="plate"><svg id="map" role="group" aria-label="Map of Chicago as a game board" preserveAspectRatio="xMinYMin meet"></svg></div>
+        <div class="key" aria-hidden="true">
+          <span><i class="sw sw-today"></i>Today’s board</span>
+          <span><i class="sw sw-built"></i>Boards so far</span>
+          <span><i class="sw sw-ghost"></i>The rest of the city</span>
+        </div>
+        <figcaption><span id="cap"><b>Fig. 2.</b> Chicago as one game board: a street on every hexagon edge, a token for every hundred kids.</span>
+          <span class="src">Source: children aged 5 to 14, American Community Survey 2017–2021, by census tract; board from the Student Shuffle (2023). Counts are observed; placing them on streets is interpreted.</span></figcaption>
+      </figure>
+        <ol class="entries">
+          <li class="entry">
+            <p class="ctx"><span>2026–</span><span>Game</span><span>Live daily</span></p>
+            <div><h3><a href="../catchment/">Catchment</a></h3>
+            <p class="desc">A daily puzzle made from the Student Shuffle board: one Chicago neighborhood a day, and a few schools to place.</p></div>
+          </li>
+          <li class="entry">
+            <p class="ctx"><span>2023</span><span>Game, installation</span><span>Exhibited</span></p>
+            <div><h3><a href="../catchment/#about">The Student Shuffle</a></h3>
+            <p class="desc">A board game about school district planning, at the Chicago Architecture Biennial in the Thompson Center. The board was lost in the building’s renovation.</p></div>
+          </li>
+        </ol>
+      </div>
+
+
+    </div>
+  </main>
+
+  <footer class="foot" id="contact">
+    <a href="mailto:hello@henryheligas.us">hello@henryheligas.us</a>
+    <a href="https://github.com/henry-heligas">github.com/henry-heligas</a>
+    <a href="../interests/">Interests</a>
+    <span>Chicago, Illinois</span>
+  </footer>
+</div>
+<script src="../catchment/city.js"></script>
+<script>
+// Draw the Chicago board. Boards already played are built (tokens on), today's is
+// hatched, and the rest of the city waits as a faint grid. Each board links to its day.
+(function () {
+  const C = window.CATCHMENT_CITY;
+  if (!C) return;
+  const $ = (s) => document.querySelector(s);
+  const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  const MILE = 52.8; // map units are 100 ft
+
+  // same day count as the game (local calendar day, No. 1 on the epoch)
+  const [y, m, d] = C.epoch.split('-').map(Number);
+  const now = new Date();
+  const dayNo = Math.floor((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(y, m - 1, d)) / 86400000) + 1;
+  const today = Math.min(Math.max(1, dayNo), C.days.length);
+
+  // --- today's block ---
+  const [area] = C.days[today - 1];
+  $('#t-no').textContent = `Catchment No. ${today} · ${DAYS[now.getDay()]}`;
+  $('#t-area').textContent = area;
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem('catchment:board:' + today)); } catch (e) { /* storage blocked */ }
+  if (saved && saved.sig === C.days[today - 1][3]) {
+    const checks = saved.checks || [];
+    const best = checks.reduce((t, c) => Math.max(t, c.pct), 0);
+    let msg = '';
+    if (saved.solved) msg = `You found the best district in ${checks.length} check${checks.length === 1 ? '' : 's'}.`;
+    else if (saved.done) msg = `You finished at ${best}% of the best district.`;
+    else if (checks.length || (saved.pl && saved.pl.schools && saved.pl.schools.length)) msg = `In progress: ${3 - checks.length} check${3 - checks.length === 1 ? '' : 's'} left.`;
+    if (msg) { $('#t-status').textContent = msg; $('#t-status').hidden = false; }
+    if (saved.done) $('#t-play').textContent = 'See today’s board';
+    else if (msg) $('#t-play').textContent = 'Keep playing';
+  }
+
+  // --- the map ---
+  const V = C.verts, S = C.segs;
+  const r0 = (v) => Math.round(v), r1 = (v) => Math.round(v * 10) / 10;
+  const mid = (s) => [(V[S[s][0]][0] + V[S[s][1]][0]) / 2, (V[S[s][0]][1] + V[S[s][1]][1]) / 2];
+  const path = (ids) => ids.map((s) => `M${V[S[s][0]][0]} ${V[S[s][0]][1]}L${V[S[s][1]][0]} ${V[S[s][1]][1]}`).join('');
+  const shade = (p) => 'k' + (p >= 8 ? 7 : p >= 6 ? 6 : p);
+  const tokens = (ids) => ids.filter((s) => S[s][2] > 0).map((s) => {
+    const [x, yy] = mid(s);
+    return `<circle class="${shade(S[s][2])}" cx="${r0(x)}" cy="${r0(yy)}" r="6"/>`;
+  }).join('');
+  const pad = 40;
+
+  // Hex tiles: each street borders two hexagons, whose centers sit one apothem
+  // either side of it. A hexagon counts as on a board when 4 of its 6 streets are.
+  const a0 = V[S[0][0]], b0 = V[S[0][1]];
+  const EDGE = Math.hypot(b0[0] - a0[0], b0[1] - a0[1]);
+  const AP = EDGE * Math.sqrt(3) / 2;
+  const centers = [];
+  const bucket = new Map();
+  const hexAt = (x, yy) => {
+    const k = Math.round(x / 13) + ',' + Math.round(yy / 13);
+    for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+      const kk = (Math.round(x / 13) + dx) + ',' + (Math.round(yy / 13) + dy);
+      const i = bucket.get(kk);
+      if (i !== undefined && Math.abs(centers[i][0] - x) < 8 && Math.abs(centers[i][1] - yy) < 8) return i;
+    }
+    centers.push([x, yy]); bucket.set(k, centers.length - 1);
+    return centers.length - 1;
+  };
+  const segHex = S.map(([a, b]) => {
+    const [ax, ay] = V[a], [bx, by] = V[b];
+    const L = Math.hypot(bx - ax, by - ay), nx = -(by - ay) / L, ny = (bx - ax) / L;
+    const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    return [hexAt(mx + nx * AP, my + ny * AP), hexAt(mx - nx * AP, my - ny * AP)];
+  });
+  const hexes = (ids) => {
+    const count = new Map();
+    ids.forEach((s) => segHex[s].forEach((h) => count.set(h, (count.get(h) || 0) + 1)));
+    return [...count].filter(([, c]) => c >= 4).map(([h]) => h);
+  };
+  const corner = (h, k) => [centers[h][0] + EDGE * Math.cos(k * Math.PI / 3), centers[h][1] + EDGE * Math.sin(k * Math.PI / 3)];
+  const fill = (hs) => hs.map((h) => 'M' + [0, 1, 2, 3, 4, 5].map((k) => corner(h, k).map(r0).join(' ')).join('L') + 'Z').join('');
+  // the outside edge of a group of hexagons: the sides with no neighbor in the group
+  const outline = (hs) => {
+    let out = '';
+    for (const h of hs) {
+      for (let k = 0; k < 6; k++) {
+        const ang = (30 + 60 * k) * Math.PI / 180;
+        const nx = centers[h][0] + 2 * AP * Math.cos(ang), ny = centers[h][1] + 2 * AP * Math.sin(ang);
+        if (hs.some((g) => Math.abs(centers[g][0] - nx) < 6 && Math.abs(centers[g][1] - ny) < 6)) continue;
+        out += `M${corner(h, k).map(r1).join(' ')}L${corner(h, k + 1).map(r1).join(' ')}`;
+      }
+    }
+    return out;
+  };
+
+  const past = [];
+  const built = new Set();
+  for (let n = 1; n < today; n++) { past.push(n); C.days[n - 1][4].forEach((s) => built.add(s)); }
+  const todaySegs = C.days[today - 1][4];
+  todaySegs.forEach((s) => built.add(s));
+  const pastSegs = [...built].filter((s) => !todaySegs.includes(s));
+  const todayHex = hexes(todaySegs);
+
+  const links = past.map((n) => {
+    const [a] = C.days[n - 1];
+    return `<a href="../catchment/#p${n}" data-tip="No. ${n} · ${a}" aria-label="Board No. ${n}, ${a}"><path class="hit" d="${fill(hexes(C.days[n - 1][4]))}"/></a>`;
+  }).join('') + `<a href="../catchment/" data-tip="Today · ${area}" aria-label="Today's board, ${area}"><path class="hit" d="${fill(todayHex)}"/></a>`;
+
+  const VB = [-pad, -pad, C.w + 2 * pad, C.h + 2 * pad];
+  const svg = $('#map');
+  svg.setAttribute('viewBox', VB.join(' '));
+  $('#board').style.setProperty('--ar', VB[2] / VB[3]);
+  svg.innerHTML =
+    `<defs><clipPath id="frame"><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}"/></clipPath>` +
+    `<pattern id="water" patternUnits="userSpaceOnUse" width="5" height="5"><path class="water-l" d="M0 2.5H5"/></pattern>` +
+    `<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path class="hatch-l" d="M-1 1L1 -1M0 5L5 0M4 6L6 4"/></pattern></defs>` +
+    `<g clip-path="url(#frame)">${C.lake.map((r) => `<path class="lake" d="M${r.join('L')}Z"/>`).join('')}</g>` +
+    `<path class="ghost" d="${path(S.map((_, i) => i))}"/>` +
+    `<path class="tiles" d="${fill(hexes([...built]))}"/>` +
+    `<path class="streets" d="${path(pastSegs)}"/>` +
+    `<g>${tokens(pastSegs)}</g>` +
+    `<path class="today-fill" d="${fill(todayHex)}"/>` +
+    `<path class="today-streets" d="${path(todaySegs)}"/>` +
+    `<g>${tokens(todaySegs)}</g>` +
+    `<path class="today-edge" d="${outline(todayHex)}"/>` +
+    `<rect class="neat" x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}"/>` +
+    `<g id="annot"></g>` + links;
+
+  // Notes drawn at a fixed on-screen size: a callout for today's board, a scale bar
+  // and a north arrow. Redrawn whenever the map changes size.
+  const xs = todayHex.map((h) => centers[h][0]), ys = todayHex.map((h) => centers[h][1]);
+  const bx0 = Math.min(...xs) - EDGE, bx1 = Math.max(...xs) + EDGE;
+  const cy = (Math.min(...ys) + Math.max(...ys)) / 2, cx = (bx0 + bx1) / 2;
+  const annotate = () => {
+    const box = svg.getBoundingClientRect();
+    if (!box.width) return;
+    const u = 1 / Math.min(box.width / VB[2], box.height / VB[3]); // map units per screen pixel
+    svg.style.setProperty('--u', u);
+    svg.querySelector('#water').setAttribute('patternTransform', `scale(${u})`);
+    svg.querySelector('#hatch').setAttribute('patternTransform', `scale(${u})`);
+    const g = svg.querySelector('#annot');
+    g.innerHTML = `<g id="callout"><text class="c-area" x="0" y="0">${area}</text><text class="c-no" x="0" y="${16 * u}">No. ${today}, today</text></g>`;
+    const label = g.querySelector('#callout');
+    const lw = label.getBBox().width;
+    // put the label on whichever side of the board has room, with a leader to its center
+    const lead = 36 * u, gap = 6 * u;
+    const roomL = (bx0 - VB[0]) - lead - gap - lw, roomR = (VB[0] + VB[2] - bx1) - lead - gap - lw;
+    const right = roomR >= roomL;
+    const ex = right ? bx1 + lead : bx0 - lead;
+    const ly = Math.max(VB[1] + 20 * u, Math.min(cy, VB[1] + VB[3] - 60 * u));
+    label.setAttribute('transform', `translate(${r1(right ? ex + gap : ex - gap)} ${r1(ly + 6 * u)})`);
+    label.querySelectorAll('text').forEach((t) => t.setAttribute('text-anchor', right ? 'start' : 'end'));
+    g.insertAdjacentHTML('afterbegin',
+      `<path class="leader" d="M${r1(cx)} ${r1(cy)}L${r1(right ? bx1 : bx0)} ${r1(ly)}L${r1(ex)} ${r1(ly)}"/><circle class="dot" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(2.5 * u)}"/>`);
+    // scale bar (0-1-2 miles) and north arrow, lower left
+    const sx = VB[0] + 14 * u, sy = VB[1] + VB[3] - 16 * u, h = 4 * u;
+    g.insertAdjacentHTML('beforeend',
+      `<rect class="s-fill" x="${r1(sx)}" y="${r1(sy - h)}" width="${r1(MILE)}" height="${r1(h)}"/>` +
+      `<rect class="s-bar" x="${r1(sx)}" y="${r1(sy - h)}" width="${r1(2 * MILE)}" height="${r1(h)}"/>` +
+      [0, 1, 2].map((i) => `<text class="s-t" x="${r1(sx + i * MILE)}" y="${r1(sy - h - 5 * u)}" text-anchor="middle">${i}</text>`).join('') +
+      `<text class="s-t" x="${r1(sx + 2 * MILE + 8 * u)}" y="${r1(sy)}">mi</text>` +
+      `<g transform="translate(${r1(sx + 7 * u)} ${r1(sy - h - 26 * u)}) scale(${r1(u * 100) / 100})">` +
+      `<path class="s-fill" d="M0 -16L5 0L0 -4Z"/><path class="s-bar" d="M0 -16L-5 0L0 -4Z"/>` +
+      `<text class="s-n" x="0" y="-20" text-anchor="middle" style="font-size:12px">N</text></g>`);
+  };
+  if ('ResizeObserver' in window) new ResizeObserver(annotate).observe(svg); else addEventListener('resize', annotate);
+  annotate();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(annotate);
+
+  // progress: share of the city's kids back on the board, until it's whole again
+  const kidsAll = S.reduce((t, s) => t + s[2], 0);
+  const seen = new Set();
+  let pct = 0, wholeOn = 0;
+  for (let n = 1; n <= today; n++) {
+    C.days[n - 1][4].forEach((s) => seen.add(s));
+    pct = Math.round(100 * [...seen].reduce((t, s) => t + S[s][2], 0) / kidsAll);
+    if (!wholeOn && pct >= 99) wholeOn = n;
+  }
+  $('#cap').innerHTML = `<b>Fig. 2.</b> Chicago as one game board: a street on every hexagon edge, a token for every hundred kids. ` +
+    (wholeOn ? `Back together after ${wholeOn} boards. ` : `${today} board${today === 1 ? '' : 's'} rebuilt so far, ${pct}% of the city’s kids. `) +
+    (past.length ? 'Select a board to play it.' : '');
+
+  // hover/focus label for the board links
+  const tip = document.createElement('div');
+  tip.className = 'tip'; tip.hidden = true;
+  $('#board .plate').appendChild(tip);
+  const place = (el, x, yy) => {
+    const box = $('#board .plate').getBoundingClientRect();
+    tip.textContent = el.dataset.tip; tip.hidden = false;
+    tip.style.left = (x - box.left) + 'px'; tip.style.top = (yy - box.top) + 'px';
+  };
+  svg.addEventListener('pointermove', (e) => {
+    const a = e.target.closest('a[data-tip]');
+    if (a && e.pointerType === 'mouse') place(a, e.clientX, e.clientY); else tip.hidden = true;
+  });
+  svg.addEventListener('pointerleave', () => { tip.hidden = true; });
+  svg.addEventListener('focusin', (e) => {
+    const a = e.target.closest('a[data-tip]');
+    if (!a) return;
+    const r = a.getBoundingClientRect();
+    place(a, r.left + r.width / 2, r.top);
+  });
+  svg.addEventListener('focusout', () => { tip.hidden = true; });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+{
+  "_about": "Notices that transit agencies' data terms ask for. Each entry is matched to feeds by a substring of the feed's terms URL in the Mobility Database catalogue. 'status' says how the wording was checked. Re-read the source page before changing any text. Checked 2026-12-03.",
+  "notices": [
+    {
+      "match": "511_Data_Agreement",
+      "agency": "511.org (Metropolitan Transportation Commission)",
+      "text": "Data provided by 511.org.",
+      "link": "http://www.511.org",
+      "source": "https://511.org/sites/default/files/pdfs/511_Data_Agreement_Final.pdf",
+      "status": "verbatim tag line, read in the agreement, section 5(b)"
+    },
+    {
+      "match": "sfmta.com",
+      "agency": "San Francisco Municipal Transportation Agency",
+      "text": "Reproduced with permission granted by the City and County of San Francisco. The information has been provided by means of a nonexclusive, limited, and revocable license granted by the City and County of San Francisco. The City and County of San Francisco does not guarantee the accuracy, adequacy, completeness or usefulness of any information. The City and County of San Francisco provides this information \"as is,\" without warranty of any kind, express or implied, including but not limited to warranties of merchantability or fitness for a particular purpose, and assumes no responsibility for anyone's use of the information.",
+      "source": "https://www.sfmta.com/reports/gtfs-transit-data",
+      "status": "verbatim, read on the page, clause 12"
+    },
+    {
+      "match": "ridemetro.org",
+      "agency": "METRO Houston",
+      "text": "Data is provided by permission of The Metropolitan Transit Authority of Harris County, Texas.",
+      "source": "https://www.ridemetro.org/about/news-media/digital-assets",
+      "status": "verbatim, read on the page"
+    },
+    {
+      "match": "sanjoaquinrtd",
+      "agency": "San Joaquin Regional Transit District",
+      "text": "Route and schedule data provided by permission of San Joaquin RTD.",
+      "source": "http://sanjoaquinrtd.com/preview/terms-of-use/",
+      "status": "verbatim, read on the page, section 4"
+    },
+    {
+      "match": "fairfaxcounty.gov/connector",
+      "agency": "Fairfax Connector",
+      "text": "Visit fairfaxconnector.com for more information.",
+      "link": "http://www.fairfaxconnector.com",
+      "source": "https://www.fairfaxcounty.gov/connector/bustracker/data",
+      "status": "verbatim, read on the page, item 5"
+    },
+    {
+      "match": "ridetrinitymetro.org",
+      "agency": "Trinity Metro",
+      "text": "Data provided by Trinity Metro is not warranted by Trinity Metro for accuracy or completeness and data is subject to change without notice.",
+      "source": "https://ridetrinitymetro.org/gtfs-data/",
+      "status": "verbatim, read on the page"
+    },
+    {
+      "match": "cabq.gov",
+      "agency": "ABQ RIDE (City of Albuquerque)",
+      "text": "This site provides applications using data that has been modified for use from its original source, www.cabq.gov, the official website of the City of Albuquerque. The City of Albuquerque makes no claims as to the content, accuracy, timeliness, or completeness of any of the data provided at this site. The data provided at this site is subject to change at any time. It is understood that the data provided at this site is being used at one's own risk.",
+      "source": "http://www.cabq.gov/abq-data/abq-data-disclaimer-1",
+      "status": "verbatim, read on the page"
+    },
+    {
+      "match": "riderta.com",
+      "agency": "Greater Cleveland Regional Transit Authority",
+      "text": "Transit schedule data provided by the Greater Cleveland Regional Transit Authority (GCRTA). This study was not commissioned by GCRTA.",
+      "source": "http://www.riderta.com/developers",
+      "status": "own wording; the terms ask for a clear acknowledgement and prescribe no text"
+    },
+    {
+      "match": "cdta.org",
+      "agency": "Capital District Transportation Authority",
+      "text": "Transit schedule data provided by the Capital District Transportation Authority (CDTA).",
+      "source": "https://www.cdta.org/developer-license-agreement/169",
+      "status": "own wording; the terms ask for a clear acknowledgement and prescribe no text"
+    },
+    {
+      "match": "metra.com",
+      "agency": "Metra",
+      "text": "Schedule data obtained from Metra and downloaded on 25 November 2026. This site is not sponsored, affiliated, or operated by Metra.",
+      "source": "https://metra.com/gtfs-realtime-api-key-request-license-agreement",
+      "status": "own wording; NOT re-verified (the page refused the second reading). Download date from city_connectivity docs/METHODOLOGY.md"
+    },
+    {
+      "match": "c-tran.com",
+      "agency": "C-TRAN",
+      "text": "Reproduced with permission granted by C-TRAN. The information has been provided by means of a nonexclusive, limited, and revocable license granted by C-TRAN. C-TRAN does not guarantee the accuracy, adequacy, completeness or usefulness of any information. C-TRAN provides this information \"as is,\" without warranty of any kind, express or implied, including but not limited to warranties of merchantability, non-infringement or fitness for a particular purpose, and assumes no responsibility for anyone's use of the information.",
+      "source": "https://c-tran.com/about-c-tran/business/c-tran-gtfs-data",
+      "status": "prescribed notice as recorded at the first reading (2026-12-03 licence review). NOT re-verified: the page answers 403 to automated readers. The owner should compare it in a browser."
+    },
+    {
+      "match": "portauthority.org",
+      "agency": "Pittsburgh Regional Transit",
+      "text": "Reproduced with permission granted by Pittsburgh Regional Transit (PRT). The information has been provided by means of a nonexclusive, limited, and revocable license granted by PRT. PRT does not guarantee the accuracy, adequacy, completeness, or usefulness of any information. PRT provides this information \"as is\" without warranty of any kind, express or implied, including, but not limited to, warranties of merchantability or fitness for a particular purpose and assumes no responsibility for anyone's use of the information.",
+      "source": "https://www.rideprt.org/policies/developer-license-agreement/",
+      "status": "prescribed notice, clause 7; each sentence read on the page 2026-12-03 (second reading). The owner should compare the whole notice once by eye."
+    },
+    {
+      "match": [
+        "mass.gov",
+        "massdot.state.ma.us",
+        "massport.com"
+      ],
+      "agency": "Massachusetts Department of Transportation (MBTA, regional transit authorities, Massport)",
+      "text": "Transit schedule data provided by the Massachusetts Department of Transportation (MassDOT) and its agencies. This study is not a product of MassDOT, and MassDOT makes no guarantee that the data is accurate, complete or current.",
+      "source": "https://raw.githubusercontent.com/mbta/gtfs-documentation/master/developers-license-agreement.pdf",
+      "status": "own wording; MassDOT Developers License Agreement (13 Nov 2009) section 4.1 asks to 'Clearly acknowledge MassDOT as the provider of the Data' and prescribes no text. Read 2026-12-03 from the MBTA's official copy. Massport's own agreement could not be read; the MassDOT agreement names Massport in its definition."
+    }
+  ]
+}

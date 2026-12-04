@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>City Connectivity · Henry Heligas</title>
+<meta name="description" content="How connected the 100 largest US urban areas are, by street network and by transit, and how much their residents drive.">
+<link rel="icon" href="../catchment/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="City Connectivity">
+<meta property="og:description" content="The 100 largest US urban areas, scored on streets and transit.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<style>
+/* Built by tools/build-connectivity.mjs from tools/connectivity.template.html. Edit the template, not this file. */
+:root {
+  --paper: #ffffff; --panel: #ffffff; --ink: #121211; --ink-2: #45453f; --muted: #6b6b65; --rule: #d9d8d1; --accent: #d4401b; --dot: #45453f;
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-ui: "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #121211; --panel: #121211; --ink: #e8e6df; --ink-2: #b8b8b0; --muted: #94948c; --rule: #33332f; --accent: #ff6a3d; --dot: #b8b8b0; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 var(--font-ui); }
+/* 852 px of content at most; wider screens add space (inference web templates W01-W03) */
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 max(24px, env(safe-area-inset-right, 0px)) 32px max(24px, env(safe-area-inset-left, 0px)); }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 20px; padding: 22px 0 10px; border-bottom: 2px solid var(--ink); }
+.bar .name { font: 600 28px/1 var(--font-display); text-transform: uppercase; letter-spacing: .02em; text-decoration: none; }
+.bar .motto { color: var(--muted); font-size: 15px; }
+.bar nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
+.bar nav a { text-decoration: none; } .bar nav a:hover { text-decoration: underline; }
+.bar nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+main { padding-top: 28px; display: grid; gap: 36px; }
+main > * { min-width: 0; }
+a { color: inherit; }
+h1 { margin: 0; font: 600 clamp(30px, 6vw, 46px)/1.05 var(--font-display); letter-spacing: .02em; text-transform: uppercase; }
+h2 { margin: 0 0 14px; padding-top: 9px; border-top: 2px solid var(--ink); font: 600 15px/1.2 var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
+h3 { margin: 22px 0 8px; font: 600 14px/1.3 var(--font-ui); color: var(--ink-2); }
+.intro { margin: 14px 0 0; max-width: 46ch; font-size: clamp(20px, 2.2vw, 25px); line-height: 1.32; color: var(--ink); }
+p { margin: 0 0 10px; max-width: 70ch; color: var(--ink-2); }
+.findings { margin: 0; padding-left: 20px; display: grid; gap: 10px; max-width: 72ch; color: var(--ink-2); }
+.findings strong { color: var(--ink); font-weight: 600; }
+.panel { padding: 0; }
+.q { font-size: 0.8em; font-weight: 400; color: var(--muted); letter-spacing: 0.01em; white-space: nowrap; }
+.read p { max-width: 640px; margin: 0 0 10px; color: var(--ink-2); }
+.read h3 { margin: 22px 0 8px; }
+.read strong { color: var(--ink); font-weight: 600; }
+.read .findings { max-width: 640px; }
+.read .findings + .note { margin-top: 14px; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* chart */
+.chart-scroll { overflow-x: auto; }
+.chart-wrap { position: relative; min-width: 620px; }
+svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid { stroke: var(--rule); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart text { font: 12px var(--font-ui); fill: var(--muted); }
+.chart .axis-title { fill: var(--ink-2); }
+.chart .dot { fill: var(--dot); stroke: var(--panel); stroke-width: 2; cursor: pointer; }
+.chart .dot.sub { fill: var(--panel); stroke: var(--dot); }
+.chart .dot.dim { opacity: .18; }
+.chart .dot.sel { fill: var(--accent); stroke: var(--panel); }
+.chart .dot.sub.sel { fill: var(--panel); stroke: var(--accent); stroke-width: 3; }
+.chart .dot:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; color: var(--ink-2); margin: 0 0 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 11px; height: 11px; border-radius: 50%; background: var(--dot); display: inline-block; box-sizing: border-box; flex: none; }
+.legend i.sub { background: var(--panel); border: 2px solid var(--dot); }
+.legend i.pick { background: var(--accent); }
+.legend i.pick.sub { background: var(--panel); border: 3px solid var(--accent); }
+.legend .picked { color: var(--ink); flex-wrap: wrap; }
+.legend .picked b { font-weight: 600; }
+@media (max-width: 680px) { .legend .picked b { flex: 1 1 0; } .legend #sel-vals { flex-basis: 100%; padding-left: 17px; } }
+.tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--paper); font-size: 13px; line-height: 1.4; padding: 6px 9px; max-width: 240px; z-index: 2; }
+.tip b { display: block; }
+.tip[hidden] { display: none; }
+
+/* profile */
+.pick { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+select, input[type=search] { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--ink); border-radius: 0; padding: 7px 9px; max-width: 100%; }
+select:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.pname { margin: 0 0 6px; font: 500 26px/1.15 var(--font-display); letter-spacing: .03em; text-transform: uppercase; color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 14px 0 12px; border: 1px solid var(--ink); border-right: 0; border-bottom: 0; }
+.tile { border-right: 1px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 8px 10px 10px; }
+.tile .k { font-size: 11px; color: var(--muted); }
+.tile .v { font: 500 26px/1.2 var(--font-display); color: var(--ink); }
+.tile .s { font-size: 13px; color: var(--ink-2); }
+.scroll { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+th { font-weight: 600; color: var(--ink-2); font-size: 13px; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+td.wrap { white-space: normal; min-width: 180px; }
+/* Map plates: light linework on a dark ground, in both colour schemes. Captions are text, not part of the picture. */
+.plate { background: #232326; color: #ecebe4; margin: 22px -14px 0; padding: 18px 14px 20px; }
+.plate h3 { margin: 0 0 4px; color: #ecebe4; }
+.plate p { margin: 0 0 12px; max-width: 640px; color: #c9c8c1; font-size: 14px; }
+.plate a { color: inherit; }
+.plate .key { display: flex; flex-wrap: wrap; gap: 5px 18px; font-size: 13px; margin: 0 0 14px; color: #ecebe4; }
+.plate .key span { display: inline-flex; align-items: center; gap: 7px; }
+.plate .key i { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.plate .key i.ln { width: 22px; height: 0; border-radius: 0; border-top: 2px solid #ecebe4; }
+.plate .key i.ln.dim { border-color: #5c5c5f; }
+.plate .key i.ln.mid { border-color: #8f8f93; border-top-width: 1px; }
+.plate .key i.ln.long { border-top: 1px dotted #e0a030; }
+.plate .key i.ring { background: none; border: 1px dashed #ff6a3d; }
+.sqgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px 12px; }
+@media (min-width: 620px) { .sqgrid { grid-template-columns: repeat(4, 1fr); } }
+.tmaps { display: grid; gap: 18px; }
+@media (min-width: 700px) { .tmaps { grid-template-columns: 1fr 1fr; } }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; background: #232326; }
+figure .none { aspect-ratio: 1; display: grid; place-items: center; border: 1px solid #48484a; color: #a9a8a2; font-size: 13px; }
+figcaption { font-size: 13px; line-height: 1.35; margin-top: 6px; display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; }
+figcaption b { font-weight: 600; overflow-wrap: anywhere; }
+figcaption .sc { font-weight: 600; font-variant-numeric: tabular-nums; }
+figcaption .st { grid-column: 1 / -1; color: #a9a8a2; }
+figcaption ul.st { list-style: none; margin: 0; padding: 0; }
+figcaption ul.st li { margin: 0; }
+.refs { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink-2); max-width: 640px; }
+.refs li { margin: 0 0 8px; }
+.plate .src { font-size: 12px; color: #8d8c86; margin: 16px 0 0; }
+
+/* ranking table */
+.tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.tools .count { font-size: 13px; color: var(--muted); }
+th button { all: unset; cursor: pointer; font: inherit; color: inherit; }
+th button::after { content: " ↕"; color: var(--muted); font-weight: 400; }
+th[aria-sort=ascending] button::after { content: " ↑"; color: var(--ink); }
+th[aria-sort=descending] button::after { content: " ↓"; color: var(--ink); }
+#rank tbody tr { cursor: pointer; }
+#rank tbody tr:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
+#rank tbody tr.sel { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+#rank td a { text-decoration: none; font-weight: 500; }
+#rank td a:hover { text-decoration: underline; }
+footer { border-top: 1px solid var(--ink); margin-top: 20px; padding-top: 10px; font-size: 13px; color: var(--muted); }
+.cite { margin: 0 0 10px; padding: 10px 12px; border: 1px solid var(--ink); max-width: 80ch; color: var(--ink); font-size: 15px; }
+.dl { margin: 0; padding-left: 20px; color: var(--ink-2); max-width: 80ch; }
+.dl li { margin-bottom: 4px; }
+.notices { font-size: 14px; }
+.note { max-width: 80ch; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="bar">
+  <a class="name" href="../">Henry Heligas</a>
+  <span class="motto">Design with data</span>
+  <nav aria-label="Site"><a href="../research/" aria-current="page">Research</a><a href="../tools/">Tools</a><a href="../teaching/">Teaching</a><a href="../praxis/">Praxis</a><a href="../games/">Games</a></nav>
+</header>
+<main>
+  <header>
+    <h1>City Connectivity</h1>
+    <p class="intro">How easily can you get around your city without a long drive? This atlas scores the 100 largest US urban areas on their streets and their transit, and sets the scores beside how much people drive.</p>
+  </header>
+
+  <section class="read">
+    <h2>Introduction</h2>
+    <p>Americans drive a great deal, and how much depends on where they live. In some places a shop, a school or a job is a short, direct trip away, and a bus or train comes often enough to rely on. In others every trip means a car and a detour. Planners call the difference connectivity, and have long argued that connected places need less driving.</p>
+    <p>Much of the evidence for that comes from single cities or neighbourhoods, each measured its own way. This atlas measures every large urban area in the country the same way, from open data, so that any one of them can be set beside the other 99.</p>
+    <p><strong>Streets.</strong> A connected street network offers many routes and few dead ends, so the way from one address to another is close to a straight line. The streets score counts intersections, four-way crossings and dead ends, and measures how much longer a trip is by road than as the crow flies.</p>
+    <p><strong>Transit.</strong> Good transit runs often, near where people live, and reaches many other people. The transit score counts departures from the published timetables, the share of residents near frequent service, and how much of the surrounding population a rider can reach in 45 minutes.</p>
+    <p><strong>The index</strong> is the average of the two. <strong>Driving</strong> is the number of miles driven per person per day, from federal highway statistics.</p>
+    <p>Scores are given in <em>standard deviations</em>, a measure of how far a place sits from the average of the 100. Zero is average. Most places fall between −1 and +1, and anything beyond 2 is among the extremes.</p>
+    <p>A figure in small type, such as <span class="q">(95% CI −9.3% to −3.5%)</span>, is a confidence interval: the range of values the data are consistent with. A narrow range means a firm estimate. A range that crosses zero means the data cannot tell whether the true difference is up or down.</p>
+    <p>“Between places alike in size, density, income and freight” means the comparison has been adjusted for those four things, so that a big, dense, rich city is not simply being compared with a small, spread-out one.</p>
+    <p>The study found three things.</p>
+    <ol class="findings">
+      <!--FINDINGS-->
+    </ol>
+    <p class="note">These are patterns across 100 urban areas in one year. They do not show that building connectivity causes less driving. <a href="#method">How the index is built</a>, and its limits, are set out below.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Connectivity and driving</h2>
+    <div class="legend" aria-hidden="true"><span><i></i>Core urban area</span><span><i class="sub"></i>Suburban urban area of a larger metro</span><span class="picked"><i class="pick"></i><b id="sel-name"></b><span id="sel-vals"></span></span></div>
+    <div class="chart-scroll"><div class="chart-wrap">
+      <svg class="chart" id="chart" role="img" aria-label="Scatter plot of the connectivity index against vehicle-miles per person per day for 100 urban areas. The ranking table below holds the same values."></svg>
+      <div class="tip" id="tip" hidden></div>
+    </div></div>
+    <p class="note">Each dot is one urban area. The coloured dot is the one selected, named above the chart. Select a dot to open its profile below. The table further down lists every value.</p>
+  </section>
+
+  <section class="panel" id="profile" aria-live="polite">
+    <h2>Urban area profile</h2>
+    <div class="pick"><label for="sel">Urban area</label><select id="sel"></select></div>
+    <div id="pbody"></div>
+  </section>
+
+  <section id="method">
+    <h2>How the index is built</h2>
+    <p>The index has two pillars. Each pillar is the average of its indicators, and the index is the average of the two pillars.</p>
+    <p><strong>Streets</strong> uses OpenStreetMap's drivable network. In each urban area, 20 census tracts are drawn with probability proportional to population, and a 2 km square is measured around each. The indicators are intersection density, the share of four-way intersections, the share of dead ends, and route circuity (network distance over straight-line distance).</p>
+    <p><strong>Transit</strong> uses each agency's published GTFS schedule over a full service week. The indicators are departures per hour per km², the share of residents near frequent transit, and the share of residents 3 to 15 km away that a person can reach in 45 minutes door to door.</p>
+    <p><strong>Driving</strong> is vehicle-miles per person per day from FHWA Highway Statistics table HM-72 (2024). It counts every vehicle that drives in the urban area, not only residents' cars. Carbon uses a flat 400 g of CO2 per vehicle-mile, a placeholder value.</p>
+    <h3>Limits</h3>
+    <p>This is a screening study. Twenty squares stand in for a typical resident's surroundings; they are a small sample, and the draw can miss. Street measures and two of the three transit measures rest on them, and the error this adds to a city's score has not been measured. In Austin the draw fell mostly at the edges, away from the bus network, so its transit score here is too low. Footpaths and one-way rules are not counted. A few transit feeds could not be read; each profile gives the count. "Predicted" driving comes from a model fitted to these same 100 urban areas, so a gap from the prediction is a description, not a verdict.</p>
+      <h3>Where these measures come from</h3>
+    <p class="note">The atlas measures nothing new; it applies established measures to every large urban area at once. The main sources:</p>
+    <ul class="refs">
+      <li><strong>Streets as a network.</strong> Bill Hillier and Julienne Hanson, <i>The Social Logic of Space</i> (Cambridge University Press, 1984), the foundational book of space syntax. The atlas borrows the idea of reading a layout as a network; it does not perform a space-syntax analysis, which needs a whole city's streets and not a 2 km square.</li>
+      <li><strong>Intersections and driving.</strong> Reid Ewing and Robert Cervero, <a href="https://doi.org/10.1080/01944361003766766">“Travel and the Built Environment”</a>, <i>Journal of the American Planning Association</i> 76(3), 2010. Their review of the evidence finds driving tied most to how many destinations are within reach and next to street network design.</li>
+      <li><strong>Four-way crossings and dead ends.</strong> Michael Southworth and Peter Owens, <a href="https://doi.org/10.1080/01944369308975880">“The Evolving Metropolis”</a>, <i>Journal of the American Planning Association</i> 59(3), 1993, on street patterns at the suburban edge, from parallel streets to loops and cul-de-sacs; and Christopher Barrington-Leigh and Adam Millard-Ball, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6879130/">a street-network sprawl index</a>, 2019.</li>
+      <li><strong>Detours.</strong> Geoff Boeing, <a href="https://arxiv.org/pdf/1708.00836">driving and walking detours in 40 US cities</a>, 2019; David Giacomin and David Levinson, <a href="https://ideas.repec.org/a/sae/envirb/v42y2015i6p1040-1053.html">“Road network circuity in metropolitan areas”</a>, 2015.</li>
+      <li><strong>Transit reach and frequency.</strong> Andrew Owen and Brendan Murphy, <a href="https://cts-d10resmod-prd.oit.umn.edu/pdf/cts-20-02.pdf"><i>Access Across America: Transit</i></a>, University of Minnesota, 2020; Jarrett Walker on <a href="https://humantransit.org/2010/08/basics-the-case-for-frequency-mapping.html">frequent networks</a>, 2010.</li>
+      <li><strong>Why layout matters to people.</strong> Kevin Lynch, <i>The Image of the City</i> (MIT Press, 1960); Donald Appleyard, <i>Livable Streets</i> (University of California Press, 1981), which compared streets with light and heavy traffic and found neighbours knew each other less as traffic rose.</li>
+      <li><strong>Not measured here: blocks and walking.</strong> Elek Pafka and Kim Dovey, <a href="https://doi.org/10.1080/17549175.2016.1220413">“Permeability and interface catchment”</a>, <i>Journal of Urbanism</i> 10(2), 2017, measure how permeable a place is on foot from the size of its blocks. The atlas works on driving networks and has no block measure.</li>
+    </ul>
+    <p class="note">A longer review, with the points where this study departs from earlier practice, is in the <a href="https://github.com/henry-heligas/City_Atlas/blob/main/docs/LITERATURE.md">repository</a>.</p>
+  </section>
+
+  <section class="panel">
+    <h2>All 100 urban areas</h2>
+    <div class="tools">
+      <label for="q">Filter</label><input type="search" id="q" placeholder="City or state" autocomplete="off">
+      <span class="count" id="count"></span>
+    </div>
+    <div class="scroll">
+      <table id="rank">
+        <thead><tr></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">Index and pillar scores are standard deviations from the average of the 100. Rank 1 is the most connected.</p>
+  </section>
+
+  <section>
+    <h2>Cite and download</h2>
+    <p class="cite">Heligas, H. (2026). <i>City Connectivity: an atlas of the 100 largest US urban areas.</i> Version <!--BUILT-->. https://henryheligas.us/connectivity/. Code and data: https://doi.org/10.5281/zenodo.24813601</p>
+    <ul class="dl">
+      <li><a href="data/cities.csv" download>cities.csv</a>: one row per urban area, with every score, indicator and rank on this page.</li>
+      <li><a href="data/periods.csv" download>periods.csv</a>: one row per urban area and service period.</li>
+      <li><a href="https://doi.org/10.5281/zenodo.24814194">Street layers (GeoPackage, 527 MB, at Zenodo)</a>: the streets, intersections and 2 km squares the street measures were taken from, with the urban-area outlines and tract centres, for QGIS or ArcGIS. Recounting the intersections in any square gives the published figure. Open Database License, © OpenStreetMap contributors.</li>
+      <li><a href="data/transit_feeds.csv" download>transit_feeds.csv</a>: every transit schedule found for each urban area, whether it was used, the agency, and its terms page where the catalogue lists one.</li>
+    </ul>
+    <p>The code that produced every number here, with the tables, is at <a href="https://github.com/henry-heligas/City_Atlas">github.com/henry-heligas/City_Atlas</a> (MIT licence for the code), archived at Zenodo: <a href="https://doi.org/10.5281/zenodo.24813601">doi.org/10.5281/zenodo.24813601</a>. That DOI always points to the latest archived version.</p>
+    <p class="note">The version is the date the data was built. A later build replaces these files, so cite the version you used.</p>
+    <p class="note">The tables on this page and the three table files above are licensed under <a href="https://creativecommons.org/licenses/by/4.0/" rel="license">Creative Commons Attribution 4.0 International (CC BY 4.0)</a>. You may copy and adapt them if you give credit. The street indicators are made from OpenStreetMap data. Keep the credit "© OpenStreetMap contributors" with them, and as a database they stay under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>: if you publish a database built on them, it must be open on the same terms. The licence does not cover the transit agencies' own schedules or names.</p>
+  </section>
+
+  <section>
+    <h2>Sources and credits</h2>
+    <ul class="dl">
+      <li><strong>Streets:</strong> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, available under the Open Database License, from Geofabrik state extracts. The street indicators and the street pictures on this page are made from that data.</li>
+      <li><strong>Transit:</strong> <!--NFEEDS--> GTFS schedules published by <!--NPROVIDERS--> transit agencies and operators, found through the <a href="https://mobilitydatabase.org/">Mobility Database</a>. Each schedule belongs to its agency. The agencies did not take part in this study and do not endorse it. The full list is in <a href="data/transit_feeds.csv">transit_feeds.csv</a>.</li>
+      <li><strong>Urban areas, tracts, population, income and commuting:</strong> US Census Bureau (2020 Census, TIGER/Line 2023, American Community Survey 2019–2023).</li>
+      <li><strong>Driving:</strong> Federal Highway Administration, Highway Statistics 2024, table HM-72.</li>
+      <li><strong>Metro areas:</strong> Office of Management and Budget delineations, July 2023.</li>
+      <li><strong>Street network analysis:</strong> OSMnx, by Geoff Boeing.</li>
+    </ul>
+    <h3>Notices from transit agencies</h3>
+    <p>Some agencies ask that work made with their schedules carries a notice. Each one also appears in the profile of the urban area it applies to.</p>
+    <ul class="dl notices">
+      <!--NOTICES-->
+    </ul>
+  </section>
+
+  <footer>Data built <!--BUILT-->. Streets © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Study and page by Henry Heligas. The code for both was written largely by an AI assistant, Claude, at his direction; see <a href="../interests/">Interests</a>.</footer>
+</main>
+</div>
+
+<script>
+const DATA = /*DATA*/null;
+const C = DATA.cities, bySlug = Object.fromEntries(C.map(c => [c.slug, c]));
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[m]));
+const sgn = (v, d = 2) => (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(d);
+const pc = (v, d = 1) => (100 * v).toFixed(d) + "%";
+const int = v => Math.round(v).toLocaleString("en-US");
+const ord = n => n + (n % 100 >= 10 && n % 100 <= 20 ? "th" : ({ 1: "st", 2: "nd", 3: "rd" }[n % 10] || "th"));
+const name = c => c.name.replace(/--/g, "–");
+const median = k => { const a = C.map(c => c[k]).sort((x, y) => x - y); return (a[49] + a[50]) / 2; };
+let selected = null;
+
+// ---- chart: index (x) against vehicle-miles per person per day (y) ----
+const W = 860, H = 440, M = { l: 52, r: 16, t: 30, b: 44 };
+const xs = C.map(c => c.connectivity_index), ys = C.map(c => c.dvmt_per_capita);
+const x0 = Math.floor(Math.min(...xs) * 2) / 2, x1 = Math.ceil(Math.max(...xs) * 2) / 2;
+const y0 = 0, y1 = Math.ceil(Math.max(...ys) / 5) * 5;
+const X = v => M.l + (v - x0) / (x1 - x0) * (W - M.l - M.r), Y = v => H - M.b - (v - y0) / (y1 - y0) * (H - M.t - M.b);
+const svg = $("#chart"); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+{
+  let g = "";
+  for (let v = y0; v <= y1; v += 10) g += `<line class="grid" x1="${M.l}" x2="${W - M.r}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${M.l - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  for (let v = Math.ceil(x0); v <= x1; v++) g += `<text x="${X(v)}" y="${H - M.b + 18}" text-anchor="middle">${sgn(v, 0) || "0"}</text>`;
+  g += `<line class="zero" x1="${X(0)}" x2="${X(0)}" y1="${M.t}" y2="${H - M.b}"/>`;
+  g += `<text class="axis-title" x="${(M.l + W - M.r) / 2}" y="${H - 6}" text-anchor="middle">Connectivity index (standard deviations from the average; right is more connected)</text>`;
+  g += `<text class="axis-title" x="${M.l - 40}" y="12">Vehicle-miles per person per day</text>`;
+  // suburban rings drawn last so they stay visible over filled dots
+  for (const c of [...C].sort((a, b) => (a.ua_role === "suburban") - (b.ua_role === "suburban")))
+    g += `<circle class="dot${c.ua_role === "suburban" ? " sub" : ""}" data-slug="${c.slug}" cx="${X(c.connectivity_index).toFixed(1)}" cy="${Y(c.dvmt_per_capita).toFixed(1)}" r="5.5" tabindex="0" role="button" aria-label="${esc(name(c))}: index ${sgn(c.connectivity_index)}, ${c.dvmt_per_capita.toFixed(1)} miles a day"/>`;
+  svg.innerHTML = g;
+}
+const tip = $("#tip"), wrap = svg.parentElement;
+function showTip(el) {
+  const c = bySlug[el.dataset.slug];
+  tip.innerHTML = `<b>${esc(name(c))}</b>Index ${sgn(c.connectivity_index)} (${ord(c.rank)} of 100)<br>${c.dvmt_per_capita.toFixed(1)} vehicle-miles a day<br>${int(c.population)} people`;
+  tip.hidden = false;
+  const r = el.getBoundingClientRect(), w = wrap.getBoundingClientRect();
+  let left = r.left - w.left + r.width / 2 - tip.offsetWidth / 2;
+  left = Math.max(0, Math.min(left, w.width - tip.offsetWidth));
+  let top = r.top - w.top - tip.offsetHeight - 8;
+  if (top < 0) top = r.bottom - w.top + 8;
+  tip.style.left = left + "px"; tip.style.top = top + "px";
+}
+svg.addEventListener("pointerover", e => e.target.dataset.slug && showTip(e.target));
+svg.addEventListener("pointerout", () => tip.hidden = true);
+svg.addEventListener("focusin", e => e.target.dataset.slug && showTip(e.target));
+svg.addEventListener("focusout", () => tip.hidden = true);
+svg.addEventListener("click", e => e.target.dataset.slug && select(e.target.dataset.slug, true));
+svg.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.dataset.slug) { e.preventDefault(); select(e.target.dataset.slug, true); } });
+
+// ---- ranking table ----
+const COLS = [
+  ["rank", "Rank", c => c.rank, c => c.rank, true],
+  ["name", "Urban area", c => c.name, c => `<a href="#${c.slug}">${esc(name(c))}</a>`, false],
+  ["population", "Population", c => c.population, c => int(c.population), true],
+  ["connectivity_index", "Index", c => c.connectivity_index, c => sgn(c.connectivity_index), true],
+  ["pillar_streets", "Streets", c => c.pillar_streets, c => sgn(c.pillar_streets), true],
+  ["pillar_transit", "Transit", c => c.pillar_transit, c => sgn(c.pillar_transit), true],
+  ["dvmt_per_capita", "Miles a day", c => c.dvmt_per_capita, c => c.dvmt_per_capita.toFixed(1), true],
+];
+let sortKey = "rank", sortDir = 1;
+const head = $("#rank thead tr"), body = $("#rank tbody");
+head.innerHTML = COLS.map(([k, label, , , num]) => `<th data-k="${k}"${num ? ' class="n"' : ""}><button type="button">${label}</button></th>`).join("");
+head.addEventListener("click", e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const k = th.dataset.k;
+  if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = (k === "rank" || k === "name") ? 1 : -1; }
+  drawTable();
+});
+function drawTable() {
+  const q = $("#q").value.trim().toLowerCase();
+  const col = COLS.find(c => c[0] === sortKey);
+  const rows = C.filter(c => !q || c.name.toLowerCase().includes(q) || c.cbsa_title.toLowerCase().includes(q))
+    .sort((a, b) => { const x = col[2](a), y = col[2](b); return sortDir * (typeof x === "string" ? x.localeCompare(y) : x - y); });
+  head.querySelectorAll("th").forEach(th => th.dataset.k === sortKey ? th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending") : th.removeAttribute("aria-sort"));
+  body.innerHTML = rows.map(c => `<tr data-slug="${c.slug}"${c.slug === selected ? ' class="sel"' : ""}>${COLS.map(col => `<td${col[4] ? ' class="n"' : ""}>${col[3](c)}</td>`).join("")}</tr>`).join("");
+  $("#count").textContent = rows.length === C.length ? "" : `${rows.length} of ${C.length}`;
+  const show = new Set(rows.map(c => c.slug));
+  svg.querySelectorAll(".dot").forEach(d => d.classList.toggle("dim", !show.has(d.dataset.slug)));
+}
+$("#q").addEventListener("input", drawTable);
+body.addEventListener("click", e => { const tr = e.target.closest("tr"); if (tr) { e.preventDefault(); select(tr.dataset.slug, true); } });
+
+// ---- profile ----
+const IND = [
+  ["intersection_density", "Intersection density", "per km²", v => v.toFixed(1)],
+  ["share_4way", "Four-way intersections", "% of nodes", pc],
+  ["share_dead_end", "Dead ends", "% of nodes", pc],
+  ["route_circuity", "Route circuity", "× straight line", v => v.toFixed(2)],
+  ["service_intensity", "Transit departures", "per hour per km²", v => v.toFixed(1)],
+  ["frequent_coverage", "Near frequent transit", "% of residents", pc],
+  ["transit_reach", "Transit reach in 45 min", "% of residents 3–15 km away", pc],
+];
+const sel = $("#sel");
+sel.innerHTML = [...C].sort((a, b) => a.name.localeCompare(b.name)).map(c => `<option value="${c.slug}">${esc(name(c))}</option>`).join("");
+sel.addEventListener("change", () => select(sel.value, false));
+function plates(c) {
+  const m = DATA.maps[c.slug], p0 = v => (100 * v).toFixed(0) + "%";
+  const sq = m.sq.map(([has, place, hood, central, score, dens, four, dead, det], k) => {
+    const where = esc(place) + (hood ? "; " + esc(hood) : ""), kind = central ? "Central city" : "Suburb";
+    const pic = has ? `<img loading="lazy" src="img/${c.slug}-sq${String(k).padStart(2, "0")}.webp" width="500" height="500" alt="Street network, ${where}: ${dens} intersections per square kilometre, ${p0(four)} four-way, ${p0(dead)} dead ends.">` : `<div class="none">No drivable streets</div>`;
+    return `<figure>${pic}<figcaption><b>${where}</b><span class="sc">${score == null ? "not measured" : sgn(score, 1)}</span><ul class="st"><li>${kind}</li><li>${dens} intersections/km²</li><li>${p0(four)} four-way</li><li>${p0(dead)} dead ends</li><li>${det == null ? "detour not measured: no two points 400 to 1,200 m apart in the middle of the square" : det.toFixed(2) + "× detour"}</li></ul></figcaption></figure>`;
+  }).join("");
+  let h = `<div class="plate"><h3>Streets: the 20 sampled neighbourhoods</h3>
+  <p>Each square is 2 km across, best streets score first. Scores are in index units; 0 is the average of the 100 urban areas. Each is named for the place it lies in and, where OpenStreetMap names one nearby, a neighbourhood.</p>
+  <div class="key"><span><i style="background:#c8f31d"></i>Four-way intersection</span><span><i style="background:#ff6a3d"></i>Dead end</span><span><i class="ln"></i>Street in the square</span><span><i class="ln dim"></i>Margin, used for routing</span></div>
+  <div class="sqgrid">${sq}</div>
+  <p class="src">Streets and neighbourhood names © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, Open Database License. Place boundaries from the US Census Bureau.</p></div>`;
+  if (m.tr.length) {
+    const dashed = m.tr.some(t => t[3] > 0);
+    h += `<div class="plate"><h3>Transit: where 45 minutes gets you</h3>
+  <p>Each dot is a census tract, coloured by how much of the service week it is within 45 minutes, door to door, of the starred neighbourhood. The dashed rings are 3 and 15 km out: the band the reach measure counts.</p>
+  <p>The figure under each map is the share of the people living in that band whom the starred neighbourhood can reach within 45 minutes: walking to a stop, waiting half the time between departures, riding, changing if needed, and walking to the door. It is an average over the whole service week (weekdays 6 am to 11 pm, weekends 7 am to 11 pm), not rush hour alone. "Typical" means the sampled neighbourhood with the middle transit score on its side of the city limits. Zero is common: ${DATA.zeroReach.toLocaleString("en-US")} of the ${DATA.nSquares.toLocaleString("en-US")} sampled neighbourhoods reach nobody in the band. Twenty neighbourhoods are a small sample of an urban area, and the draw can land mostly at its edges; a zero here describes the neighbourhood shown, not the average resident.</p>
+  <div class="key"><span><i style="background:#e9ff7a"></i>All week</span><span><i style="background:#a8c636"></i>Half the week or more</span><span><i style="background:#6b7a2c"></i>Under half</span><span><i style="background:#55555a"></i>Never</span><span><i class="ln"></i>Frequent: 4 or more departures an hour</span><span><i class="ln mid"></i>Less frequent</span>${dashed ? `<span><i class="ln long"></i>Long hop between stops</span>` : ""}</div>
+  <div class="tmaps">${m.tr.map(([label, score, reach], j) => `<figure><img loading="lazy" src="img/${c.slug}-transit${j}.webp" width="770" height="770" alt="Transit reach in 45 minutes from a ${esc(label.toLowerCase())} in ${esc(name(c))}."><figcaption><b>${esc(label)}</b><span class="sc">${sgn(score, 1)}</span><span class="st">${reach === 0 ? "None" : reach < 0.005 ? "Under 1%" : p0(reach)} of the people who live 3 to 15 km from here can be reached in 45 minutes by transit.</span></figcaption></figure>`).join("")}</div>
+  <p class="src">Lines join each stop to the next one served; they are not street alignments.${dashed ? ` Less frequent links longer than ${DATA.longLinkKm} km between stops (express and commuter services) are drawn faint and dotted so they do not cut across the picture; the measure counts them like any other.` : ""} Transit from each agency's published schedule; tracts and boundaries from the US Census Bureau.</p></div>`;
+  }
+  return h;
+}
+function drawProfile(c) {
+  const side = v => v > 0 ? "above" : "below", role = c.ua_role === "core" ? "the core urban area" : "a suburban urban area";
+  const peers = C.filter(p => p.metro_region === c.metro_region && p.slug !== c.slug);
+  let h = `<p class="pname">${esc(name(c))}</p>
+  <p>${int(c.population)} people (2020), ${ord(c.rank_population)} largest of the 100; ${role} of the ${esc(c.cbsa_title)} metro.</p>
+  <div class="tiles">
+    <div class="tile"><div class="k">Connectivity</div><div class="v num">${ord(c.rank)}</div><div class="s">of 100 · index ${sgn(c.connectivity_index)}</div></div>
+    <div class="tile"><div class="k">Streets</div><div class="v num">${ord(c.rank_streets)}</div><div class="s">${sgn(c.pillar_streets)}, ${side(c.pillar_streets)} average</div></div>
+    <div class="tile"><div class="k">Transit</div><div class="v num">${ord(c.rank_transit)}</div><div class="s">${sgn(c.pillar_transit)}, ${side(c.pillar_transit)} average</div></div>
+    <div class="tile"><div class="k">Driving</div><div class="v num">${c.dvmt_per_capita.toFixed(1)}</div><div class="s">vehicle-miles a day · ${ord(c.rank_vmt)} lowest</div></div>
+  </div>
+  <p>The model predicts ${c.pred_vmt.toFixed(1)} vehicle-miles a day for an urban area of this connectivity, size, density, income and freight. The observed figure is ${Math.abs(c.vmt_vs_predicted_pct).toFixed(0)}% ${c.vmt_vs_predicted_pct > 0 ? "more" : "less"}. Tailpipe CO2 at 400 g a mile: ${c.co2_kg_per_person_day.toFixed(1)} kg per person per day. ${pc(c.transit_commute_share)} commute by transit and ${pc(c.walk_bike_commute_share)} on foot or by bicycle (ACS 2019–23).</p>
+  <h3>Indicators</h3>
+  <div class="scroll"><table><thead><tr><th>Indicator</th><th>Unit</th><th class="n">Value</th><th class="n">Median of the 100</th><th class="n">Rank</th></tr></thead><tbody>
+  ${IND.map(([k, l, u, f]) => `<tr><td>${l}</td><td>${u}</td><td class="n">${f(c[k])}</td><td class="n">${f(median(k))}</td><td class="n">${c["rank_" + k]}</td></tr>`).join("")}
+  </tbody></table></div>
+  <h3>Transit through the week</h3>
+  <div class="scroll"><table><thead><tr><th>Period</th><th class="n">Hours a week</th><th class="n">Departures per hour per km²</th><th class="n">Near frequent transit</th><th class="n">Reach in 45 min</th></tr></thead><tbody>
+  ${DATA.periods[c.slug].map(p => `<tr><td>${esc(p[0])}</td><td class="n">${p[1]}</td><td class="n">${p[2].toFixed(1)}</td><td class="n">${pc(p[3])}</td><td class="n">${pc(p[4])}</td></tr>`).join("")}
+  </tbody></table></div>
+  <p class="note">${c.feeds_used} transit feed${c.feeds_used === 1 ? "" : "s"} used, ${c.feeds_failed} not usable.</p>
+  ${(DATA.cityNotices[c.slug] || []).map(i => `<p class="note">${DATA.notices[i]}</p>`).join("")}
+  <h3>Central city and suburbs</h3>
+  <p>Central cities (${esc(c.title_cities)}) hold ${pc(c.central_share, 0)} of the residents. ${c.streets_score_gap == null
+    ? "Too few sampled neighbourhoods on one side (under 3) to compare central city and suburbs."
+    : `Of the 20 sampled neighbourhoods, ${c.n_central} are central and ${c.n_suburb} suburban. Central ones score ${sgn(c.streets_score_gap)} on streets and ${sgn(c.transit_score_gap)} on transit against the suburban ones (index units; few squares a side, so indicative).`}</p>`;
+  h += plates(c);
+  if (peers.length) h += `<h3>Same metro region</h3><div class="scroll"><table><thead><tr><th>Urban area</th><th>Role</th><th class="n">Index</th><th class="n">Rank</th><th class="n">Miles a day</th></tr></thead><tbody>
+  ${peers.map(p => `<tr><td><a href="#${p.slug}">${esc(name(p))}</a></td><td>${p.ua_role}</td><td class="n">${sgn(p.connectivity_index)}</td><td class="n">${p.rank}</td><td class="n">${p.dvmt_per_capita.toFixed(1)}</td></tr>`).join("")}</tbody></table></div>`;
+  $("#pbody").innerHTML = h;
+}
+function select(slug, scroll) {
+  const c = bySlug[slug]; if (!c) return;
+  selected = slug; sel.value = slug;
+  if (location.hash.slice(1) !== slug) history.replaceState(null, "", "#" + slug);
+  drawProfile(c);
+  svg.querySelectorAll(".dot").forEach(d => d.classList.toggle("sel", d.dataset.slug === slug));
+  $("#sel-name").textContent = name(c);
+  $("#sel-vals").textContent = `index ${sgn(c.connectivity_index)}, ${c.dvmt_per_capita.toFixed(1)} miles a day`;
+  $(".legend i.pick").classList.toggle("sub", c.ua_role === "suburban");
+  const dot = svg.querySelector(`.dot[data-slug="${slug}"]`);
+  svg.appendChild(dot);
+  const sc = $(".chart-scroll");   // on a narrow screen the chart scrolls sideways: bring the selected dot into view
+  if (sc.scrollWidth > sc.clientWidth) { const r = dot.getBoundingClientRect(), w = sc.getBoundingClientRect(); sc.scrollLeft += r.left + r.width / 2 - w.left - w.width / 2; }
+  body.querySelectorAll("tr").forEach(tr => tr.classList.toggle("sel", tr.dataset.slug === slug));
+  if (scroll) $("#profile").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+}
+addEventListener("hashchange", () => select(location.hash.slice(1), true));
+drawTable();
+select(bySlug[location.hash.slice(1)] ? location.hash.slice(1) : C[0].slug, false);
+</script>
+</body>
+</html>

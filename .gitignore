@@ -1,0 +1,8 @@
+# Tool dependencies
+node_modules/
+
+# Drafts stay on this machine and never reach the public site.
+# A page named *.draft.html is the full version; build/launch.py writes the public page beside it.
+*.draft.html
+# Project pages are drafts until listed here, one line each:  !work/<page>/
+work/*

@@ -4,83 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Henry Heligas</title>
-<meta name="description" content="Games and design about how cities work, by Henry Heligas.">
+<meta name="description" content="Henry Heligas, economist and planner in Chicago: models, maps and games about where a city puts things.">
 <link rel="icon" href="catchment/favicon.svg" type="image/svg+xml">
 <meta property="og:title" content="Henry Heligas">
-<meta property="og:description" content="Games and design about how cities work.">
+<meta property="og:description" content="Models, maps and games about where a city puts things.">
 <meta property="og:image" content="https://henryheligas.us/catchment/og.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Oswald:wght@500&display=swap">
-<style>
-/* Layout: a single quiet column; one featured project card. Same palette and
-   type as Catchment, so the site and the game read as one body of work. */
-:root {
-  --paper: #f3f5f1; --panel: #ffffff; --ink: #16191b; --ink-2: #474d52; --muted: #7b8287; --rule: #d7dbd4; --accent: #4aa832;
-  --font-display: "Oswald", "Arial Narrow", "Roboto Condensed", sans-serif;
-  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-}
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #111416; --panel: #181c1f; --ink: #eceeeb; --ink-2: #b4babe; --muted: #878e93; --rule: #2c3135; --accent: #5cc041; color-scheme: dark; }
-}
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--font-ui); -webkit-font-smoothing: antialiased; }
-main {
-  max-width: 760px; margin: 0 auto;
-  padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px));
-  padding-block: 56px 48px; display: grid; gap: 40px;
-}
-h1 { margin: 0; font: 500 clamp(30px, 6vw, 44px)/1.05 var(--font-display); letter-spacing: .3em; text-transform: uppercase; }
-.roles { margin: 10px 0 0; color: var(--muted); font-size: 13px; letter-spacing: .14em; text-transform: uppercase; }
-.intro { margin: 0; max-width: 60ch; font-size: 18px; color: var(--ink-2); }
-.card {
-  display: grid; text-decoration: none; color: inherit; background: var(--panel);
-  border: 1px solid var(--rule); border-radius: 16px; overflow: hidden;
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-.card:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(0,0,0,.08); }
-.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.card img { width: 100%; height: auto; display: block; border-bottom: 1px solid var(--rule); }
-.card-body { padding: 18px 20px 20px; display: grid; gap: 6px; }
-.eyebrow { margin: 0; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
-h2 { margin: 0; font: 500 28px/1.1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; }
-.card p { margin: 0; color: var(--ink-2); }
-.play { margin-top: 8px; font-weight: 600; color: var(--ink); }
-.play::after { content: " \2192"; }
-section h3 { margin: 0 0 6px; font: 500 20px/1.2 var(--font-display); letter-spacing: .1em; text-transform: uppercase; }
-section p { margin: 0; color: var(--ink-2); max-width: 62ch; }
-footer { border-top: 1px solid var(--rule); padding-top: 18px; font-size: 14px; color: var(--muted); display: flex; gap: 18px; flex-wrap: wrap; }
-footer a { color: var(--ink-2); }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
-</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="stylesheet" href="assets/site.css">
 </head>
-<body>
-<main>
-  <header>
-    <h1>Henry Heligas</h1>
-    <p class="roles">Economist · Designer · Educator · Builder</p>
+<body class="landing">
+<div class="wrap">
+  <header class="bar">
+    <a class="name" href="./">Henry Heligas</a>
+    <span class="motto">Design with data</span>
+    <nav aria-label="Site"><a href="#contact">Contact</a></nav>
   </header>
 
-  <p class="intro">Games and design about how cities work: where schools go, how kids get there, and who decides.</p>
-
-  <a class="card" href="catchment/">
-    <img src="catchment/og.png" width="1200" height="630" alt="A Catchment board: a hex grid of Chicago streets with schools placed and the kids they reach shown in green.">
-    <div class="card-body">
-      <p class="eyebrow">Daily puzzle · Chicago</p>
-      <h2>Catchment</h2>
-      <p>Each day, a real Chicago neighborhood and a handful of schools. Place them to reach as many kids as you can, around the L, the parks and the expressways.</p>
-      <span class="play">Play today's board</span>
+  <main class="open">
+    <div>
+      <p class="statement">Economist and planner in Chicago. Models, maps and games about where a city puts things, and who can reach them.</p>
+      <ul class="trees">
+        <li><a class="tree" href="research/"><span><b>Research</b><span class="d">Papers and studies on how cities work.</span></span><span class="go-a" aria-hidden="true">→</span></a></li>
+        <li><a class="tree" href="tools/"><span><b>Tools</b><span class="d">Software for reading a site: water, air, form.</span></span><span class="go-a" aria-hidden="true">→</span></a></li>
+        <li><a class="tree" href="teaching/"><span><b>Teaching</b><span class="d">The Chicago Studio, year by year.</span></span><span class="go-a" aria-hidden="true">→</span></a></li>
+        <li><a class="tree" href="praxis/"><span><b>Praxis</b><span class="d">From a house by a lake to a lakefront district.</span></span><span class="go-a" aria-hidden="true">→</span></a></li>
+        <li><a class="tree" href="games/"><span><b>Games</b><span class="d">Interactive experiments you can play.</span></span><span class="go-a" aria-hidden="true">→</span></a></li>
+      </ul>
     </div>
-  </a>
+    <figure class="art" id="artfig">
+      <svg id="art" role="img" aria-label="Line drawing of Chicago as a grid of hexagons, with Lake Michigan to the east."></svg>
+      <figcaption>Chicago as a hexagonal grid: one street on every edge, each about half a mile. From the Student Shuffle board (2023).</figcaption>
+    </figure>
+  </main>
 
-  <section>
-    <h3>The Student Shuffle</h3>
-    <p>A board game about urban school district planning, built for the Chicago Architecture Biennial and installed at the Thompson Center. Every piece was scaled from real conditions in Chicago: one point for every hundred school-age kids, one street for every half-mile walk. Catchment is its first digital game.</p>
-  </section>
-
-  <footer>
-    <a href="https://github.com/henry-heligas">GitHub</a>
+  <footer class="foot" id="contact">
+    <a href="mailto:hello@henryheligas.us">hello@henryheligas.us</a>
+    <a href="https://github.com/henry-heligas">github.com/henry-heligas</a>
+    <a href="interests/">Interests</a>
+    <span>Chicago, Illinois</span>
   </footer>
-</main>
+</div>
+<script src="catchment/city.js"></script>
+<script>
+// The cover drawing: the Student Shuffle's street grid for Chicago, as plain line work.
+(function () {
+  const C = window.CATCHMENT_CITY, svg = document.querySelector('#art');
+  if (!C || !svg) { const f = document.querySelector('#artfig'); if (f) f.hidden = true; return; }
+  const V = C.verts, pad = 10;
+  const d = C.segs.map(([a, b]) => `M${V[a][0]} ${V[a][1]}L${V[b][0]} ${V[b][1]}`).join('');
+  // the lake as evenly spaced horizontal lines, clipped to its outline
+  let lines = '';
+  for (let y = -pad; y < C.h + pad; y += 14) lines += `M${-pad} ${y}H${C.w + pad}`;
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${C.w + 2 * pad} ${C.h + 2 * pad}`);
+  svg.innerHTML = `<defs><clipPath id="lk">${C.lake.map((r) => `<path d="M${r.join('L')}Z"/>`).join('')}</clipPath>` +
+    `<clipPath id="fr"><rect x="${-pad}" y="${-pad}" width="${C.w + 2 * pad}" height="${C.h + 2 * pad}"/></clipPath></defs>` +
+    `<g clip-path="url(#fr)"><path class="lake" clip-path="url(#lk)" d="${lines}"/></g><path class="g" d="${d}"/>`;
+})();
+</script>
 </body>
 </html>
