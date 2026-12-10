@@ -1,0 +1,87 @@
+<!doctype html>
+<!-- The link-preview cards (1200 x 630) that social sites show when a page is shared.
+     ?card=site  -> assets/og.png        (every page but the atlas and Catchment)
+     ?card=atlas -> assets/og-connectivity.png  (the atlas page; its own folder is rebuilt from scratch)
+     Render from the site root, with the site served on a local port:
+       python3 -m http.server 8765 --bind 127.0.0.1
+       chrome-headless-shell --hide-scrollbars --window-size=1200,630 --virtual-time-budget=5000 \
+         --screenshot=assets/og.png "http://127.0.0.1:8765/build/og-cards.html?card=site"
+     The drawing and the chart are the ones on the home and Research pages, from the same data. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Preview cards</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500&family=Oswald:wght@500;600&display=block">
+<style>
+  :root { --paper: #ffffff; --ink: #121211; --ink-2: #3a3a36; --muted: #6b6b64; --rule: #dddcd5; --line: #8a8a82; --water: #7fa3b8; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 1200px; height: 630px; overflow: hidden; background: var(--paper); color: var(--ink); }
+  .card { display: grid; grid-template-columns: 560px 1fr; column-gap: 48px; width: 1200px; height: 630px; padding: 56px 64px 48px; }
+  .card.atlas { grid-template-columns: 470px 1fr; }
+  .words { display: flex; flex-direction: column; border-top: 3px solid var(--ink); padding-top: 22px; }
+  h1 { margin: 0; font: 600 64px/1 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .02em; }
+  p { margin: 26px 0 0; font: 400 30px/1.3 "Libre Franklin", sans-serif; color: var(--ink-2); }
+  .card.atlas p { font-size: 27px; }
+  .where { margin-top: auto; font: 500 20px "Libre Franklin", sans-serif; color: var(--muted); }
+  svg { display: block; width: 100%; height: 100%; overflow: visible; }
+  #art .g { fill: none; stroke: var(--line); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  #art .lake { fill: none; stroke: var(--water); stroke-width: 1.4; vector-effect: non-scaling-stroke; }
+  #plot .grid { stroke: var(--rule); stroke-width: 1; }
+  #plot .axis { stroke: var(--ink); stroke-width: 1.5; }
+  #plot text { font: 400 17px "Libre Franklin", sans-serif; fill: var(--muted); }
+  #plot .pt { fill: var(--ink); } #plot .sub { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+</style>
+</head>
+<body>
+<div class="card" id="card">
+  <div class="words">
+    <h1 id="h"></h1>
+    <p id="t"></p>
+    <span class="where" id="w"></span>
+  </div>
+  <svg id="fig"></svg>
+</div>
+<script src="../catchment/city.js"></script>
+<script src="../connectivity/summary.js"></script>
+<script>
+const card = new URLSearchParams(location.search).get('card') || 'site';
+const $ = (s) => document.querySelector(s), svg = $('#fig');
+if (card === 'site') {
+  $('#h').textContent = 'Henry Heligas';
+  $('#t').textContent = 'Economist and planner in Chicago. Models, maps and games about where a city puts things, and who can reach them.';
+  $('#w').textContent = 'henryheligas.us';
+  // the home page's drawing: the Student Shuffle's street grid, with the lake as horizontal lines
+  const C = window.CATCHMENT_CITY, V = C.verts, pad = 10;
+  const d = C.segs.map(([a, b]) => `M${V[a][0]} ${V[a][1]}L${V[b][0]} ${V[b][1]}`).join('');
+  let lines = '';
+  for (let y = -pad; y < C.h + pad; y += 14) lines += `M${-pad} ${y}H${C.w + pad}`;
+  svg.id = 'art';
+  svg.setAttribute('viewBox', `${-pad} ${-pad} ${C.w + 2 * pad} ${C.h + 2 * pad}`);
+  svg.setAttribute('preserveAspectRatio', 'xMaxYMid meet');
+  svg.innerHTML = `<defs><clipPath id="lk">${C.lake.map((r) => `<path d="M${r.join('L')}Z"/>`).join('')}</clipPath>` +
+    `<clipPath id="fr"><rect x="${-pad}" y="${-pad}" width="${C.w + 2 * pad}" height="${C.h + 2 * pad}"/></clipPath></defs>` +
+    `<g clip-path="url(#fr)"><path class="lake" clip-path="url(#lk)" d="${lines}"/></g><path class="g" d="${d}"/>`;
+} else {
+  $('#card').classList.add('atlas');
+  $('#h').textContent = 'City Connectivity';
+  $('#t').textContent = 'The 100 largest US urban areas, scored on their streets and their transit, beside how much their residents drive.';
+  $('#w').textContent = 'henryheligas.us/connectivity';
+  // the Research page's Fig. 1, without labels: connectivity index against vehicle-miles per person per day
+  const P = window.CONNECTIVITY.cities, W = 560, H = 526, M = { l: 40, r: 8, t: 30, b: 34 };
+  const xs = P.map((p) => p[2]), ys = P.map((p) => p[3]);
+  const x0 = Math.floor(Math.min(...xs) * 2) / 2, x1 = Math.ceil(Math.max(...xs) * 2) / 2;
+  const y0 = 0, y1 = Math.ceil(Math.max(...ys) / 5) * 5;
+  const X = (v) => M.l + (v - x0) / (x1 - x0) * (W - M.l - M.r), Y = (v) => H - M.b - (v - y0) / (y1 - y0) * (H - M.t - M.b);
+  let g = '';
+  for (let v = y0; v <= y1; v += 10) g += `<path class="${v === y0 ? 'axis' : 'grid'}" d="M${M.l} ${Y(v)}H${W - M.r}"/><text x="${M.l - 8}" y="${Y(v) + 6}" text-anchor="end">${v}</text>`;
+  g += `<text x="0" y="14">Miles driven per person per day</text>`;
+  g += `<text x="${W - M.r}" y="${H - 4}" text-anchor="end">More connected →</text>`;
+  for (const p of [...P].sort((a, b) => a[4] - b[4])) g += `<circle class="${p[4] ? 'sub' : 'pt'}" cx="${X(p[2]).toFixed(1)}" cy="${Y(p[3]).toFixed(1)}" r="4.6"/>`;
+  svg.id = 'plot';
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.innerHTML = g;
+}
+</script>
+</body>
+</html>

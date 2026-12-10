@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /build/
+Disallow: /work/
+
+Sitemap: https://henryheligas.us/sitemap.xml
