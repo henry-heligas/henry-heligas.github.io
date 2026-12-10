@@ -19,9 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="preload" href="../assets/fonts/librefranklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/oswald-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -37,8 +37,9 @@
     <div class="row">
       <div class="left">
         <section id="research" aria-labelledby="research-h">
-          <h2 class="head" id="research-h">Research <small>Read</small></h2>
+          <h1 class="head" id="research-h">Research <small>Read</small></h1>
           <p class="lead">Papers, studies and talks on how cities work, with the data and the method in the open.</p>
+      <a class="skip" href="#work">Skip the chart’s 100 links</a>
       <figure class="right" id="fig1">
         <div class="plate"><svg id="scatter" role="group" aria-label="Scatter plot: connectivity index against vehicle-miles per person per day, for the 100 largest US urban areas. Every value is in the atlas table."></svg></div>
         <div class="key" aria-hidden="true">
@@ -48,40 +49,40 @@
         <figcaption><span><b>Fig. 1.</b> Better-connected cities drive less. Each dot is one of the 100 largest US urban areas. Select a dot to open its profile.</span>
           <span class="src" id="fig1-src">Source: streets © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors, transit from agency GTFS schedules, driving from FHWA Highway Statistics HM-72 (2024). The driving figure is observed; the index is computed from seven indicators.</span></figcaption>
       </figure>
-          <ol class="entries">
+          <ol class="entries" id="work">
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Atlas</span><span>Open data</span><span class="hat">Inquiry</span></p>
-              <div><h3><a href="../connectivity/">City Connectivity</a></h3>
+              <div><h2><a href="../connectivity/">City Connectivity</a></h2>
               <p class="desc">The 100 largest US urban areas, scored on their streets and their transit, beside how much their residents drive. Look up any city.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2025–</span><span>Study</span><span>Working paper</span><span class="hat">Advocacy</span></p>
-              <div><h3>Where the network already is</h3>
+              <div><h2>Where the network already is</h2>
               <p class="desc">Forthcoming.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2024</span><span>Thesis</span><span class="hat">Inquiry</span></p>
-              <div><h3>Networks Modeling for Architects</h3>
+              <div><h2>Networks Modeling for Architects</h2>
               <p class="desc">Towards a more child-friendly city: what a street network lets a child reach alone.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2024</span><span>Talk</span><span class="hat">Inquiry</span></p>
-              <div><h3><a href="https://newmedia.ufm.edu/autor/henry-heligas">Efficiency vs Resilience in Urban Networks</a></h3>
+              <div><h2><a href="https://newmedia.ufm.edu/autor/henry-heligas">Efficiency vs Resilience in Urban Networks</a></h2>
               <p class="desc">A talk on what a city gives up when its networks are tuned only for speed.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2024</span><span>Essay</span><span>Unpublished</span><span class="hat">Advocacy</span></p>
-              <div><h3>Sitte, Burnham, Cox: “Changing the Map” of Chicago?</h3>
+              <div><h2>Sitte, Burnham, Cox: “Changing the Map” of Chicago?</h2>
               <p class="desc">On Maurice Cox’s claim that a map can undo the harm a map has done, read through the history of mapping cities. Written as a student researcher for Maurice Cox, Maria Villalobos Hernandez and Michelangelo Sabatino on their book <a href="https://press.uchicago.edu/ucp/books/book/distributed/M/bo257342376.html"><i>Maurice Cox: The Soul of the City</i></a> (Park Books, 2025), with access to Cox and his archives.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2023</span><span>Paper</span><span><i>Prometheus</i>, vol. 6</span><span class="hat">Inquiry</span></p>
-              <div><h3><a href="https://prometheus.library.iit.edu/index.php/journal/article/view/161">Street Smart and School Catchments</a></h3>
+              <div><h2><a href="https://prometheus.library.iit.edu/index.php/journal/article/view/161">Street Smart and School Catchments</a></h2>
               <p class="desc">A walkability analysis of Chicago Public Schools: who can walk to school, and who cannot.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>Talk and article</span><span><i>Prometheus</i>, vol. 7</span><span class="hat">Inquiry</span></p>
-              <div><h3>Mid-Rise with a High Dive</h3>
+              <div><h2>Mid-Rise with a High Dive</h2>
               <p class="desc">Affordable housing built around a public swimming pool. Given at a symposium and published in <i>Prometheus</i>, with an early prototype of the algorithmic cartography used in later work.</p></div>
             </li>
           </ol>
@@ -136,9 +137,12 @@
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = g;
+  place();
+  };
   // a label goes right of its dot, else left, above or below (centred, or ending or starting at the dot):
   // the first place where it stays in the plot and covers no other dot (measured after drawing, so it
-  // holds at every width)
+  // holds at every width, and again once the fonts arrive, since a label's width depends on its font)
+  const place = () => {
   const dots = [...svg.querySelectorAll('circle.pt')].map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
   for (const t of svg.querySelectorAll('text.lab')) {
     const px = +t.dataset.px, py = +t.dataset.py;
@@ -146,7 +150,8 @@
     for (const [dx, dy, a] of [[8, 4, 'start'], [-8, 4, 'end'], [0, -9, 'middle'], [4, -9, 'end'], [-4, -9, 'start'], [0, 17, 'middle'], [4, 17, 'end'], [-4, 17, 'start']]) {
       t.setAttribute('x', (px + dx).toFixed(1)); t.setAttribute('y', (py + dy).toFixed(1)); t.setAttribute('text-anchor', a);
       const b = t.getBBox(), out = b.x < M.l || b.x + b.width > W || b.y < 0 || b.y + b.height > H - M.b;
-      const covered = dots.filter(([cx, cy]) => (cx !== px || cy !== py) && cx + 4 > b.x && cx - 4 < b.x + b.width && cy + 4 > b.y && cy - 4 < b.y + b.height).length;
+      const c = 7; // a dot's radius (4) and 3 units of clear space
+      const covered = dots.filter(([cx, cy]) => (cx !== px || cy !== py) && cx + c > b.x && cx - c < b.x + b.width && cy + c > b.y && cy - c < b.y + b.height).length;
       const score = (out ? 100 : 0) + covered;
       if (!best || score < best[0]) best = [score, dx, dy, a];
       if (!score) break;
@@ -155,6 +160,7 @@
   }
   };
   draw();
+  if (document.fonts) document.fonts.ready.then(place);
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(svg.parentElement);
   document.querySelector('#fig1-src').append(` Data built ${D.built}.`);
   const fig = document.querySelector('#fig1'), tip = document.createElement('div');

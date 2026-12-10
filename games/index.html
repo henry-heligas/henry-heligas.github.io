@@ -19,9 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="preload" href="../assets/fonts/librefranklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/oswald-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -37,7 +37,7 @@
     <div class="row">
       <div class="left" id="games">
         <section class="today" id="today" aria-labelledby="today-h">
-          <h2 class="head" id="today-h">Games <small id="t-no">Play</small></h2>
+          <h1 class="head" id="today-h">Games <small id="t-no">Play</small></h1>
           <p class="lead">Interactive experiments: planning problems you can play.</p>
           <p class="area"><i class="sw sw-today" aria-hidden="true"></i><span id="t-area">Chicago</span></p>
           <p id="t-text">Today's Catchment board. One real Chicago neighborhood a day and a handful of schools. Place them to reach as many kids as you can.</p>
@@ -57,12 +57,12 @@
         <ol class="entries">
           <li class="entry">
             <p class="ctx"><span>2026–</span><span>Game</span><span>Live daily</span></p>
-            <div><h3><a href="../catchment/">Catchment</a></h3>
+            <div><h2><a href="../catchment/">Catchment</a></h2>
             <p class="desc">A daily puzzle made from the Student Shuffle board: one Chicago neighborhood a day, and a few schools to place.</p></div>
           </li>
           <li class="entry">
             <p class="ctx"><span>2023</span><span>Game, installation</span><span>Exhibited</span></p>
-            <div><h3><a href="../catchment/#about">The Student Shuffle</a></h3>
+            <div><h2><a href="../catchment/#about">The Student Shuffle</a></h2>
             <p class="desc">A board game about school district planning, at the Chicago Architecture Biennial in the Thompson Center. The board was lost in the building’s renovation.</p></div>
           </li>
         </ol>

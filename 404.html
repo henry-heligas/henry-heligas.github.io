@@ -8,9 +8,9 @@
 <link rel="icon" href="/catchment/favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="preload" href="/assets/fonts/librefranklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/oswald-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/fonts/fonts.css">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
@@ -24,7 +24,7 @@
   <main>
     <div class="row solo">
       <section id="missing" aria-labelledby="missing-h">
-        <h2 class="head" id="missing-h">Not found</h2>
+        <h1 class="head" id="missing-h">Not found</h1>
         <p class="lead">There is no page at this address. It may have moved when the site was rebuilt.</p>
         <p class="lead"><a href="/">Start from the home page</a>, or pick a section above.</p>
       </section>

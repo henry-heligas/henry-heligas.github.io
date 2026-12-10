@@ -6,13 +6,15 @@
        python3 -m http.server 8765 --bind 127.0.0.1
        chrome-headless-shell --hide-scrollbars --window-size=1200,630 --virtual-time-budget=5000 \
          --screenshot=assets/og.png "http://127.0.0.1:8765/build/og-cards.html?card=site"
-     The drawing and the chart are the ones on the home and Research pages, from the same data. -->
+     Fonts come from assets/fonts. The drawing and the chart are the ones on the home and Research pages, from the same data. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Preview cards</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500&family=Oswald:wght@500;600&display=block">
+<link rel="preload" href="../assets/fonts/librefranklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/oswald-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
   :root { --paper: #ffffff; --ink: #121211; --ink-2: #3a3a36; --muted: #6b6b64; --rule: #dddcd5; --line: #8a8a82; --water: #7fa3b8; }
   * { box-sizing: border-box; }

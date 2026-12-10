@@ -19,9 +19,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#121211" media="(prefers-color-scheme: dark)">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;1,400&family=Oswald:wght@500;600&display=swap">
+<link rel="preload" href="../assets/fonts/librefranklin-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/oswald-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="stylesheet" href="../assets/site.css">
 </head>
 <body>
@@ -36,32 +36,32 @@
   <main>
     <div class="row solo">
       <section id="tools" aria-labelledby="tools-h">
-        <h2 class="head" id="tools-h">Tools <small>Use</small></h2>
+        <h1 class="head" id="tools-h">Tools <small>Use</small></h1>
         <p class="lead">Software for reading a site before anything is decided: how people reach it, its water, its air, its form, and what a choice would cost. Some of it is open; the rest is not released yet.</p>
           <ol class="entries">
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Code and data</span><span>Open source</span></p>
-              <div><h3><a href="https://github.com/henry-heligas/City_Atlas">City Connectivity</a></h3>
+              <div><h2><a href="https://github.com/henry-heligas/City_Atlas">City Connectivity</a></h2>
               <p class="desc">The code behind the <a href="../connectivity/">City Connectivity atlas</a>. It builds the street and transit networks of the 100 largest US urban areas, scores how connected each one is, and sets the scores against how much their residents drive. Code under the MIT licence, tables under CC BY 4.0, street data &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Archived with a DOI: <a href="https://doi.org/10.5281/zenodo.24813601">10.5281/zenodo.24813601</a>.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Software</span><span>Not yet released</span></p>
-              <div><h3>Economic impact and sensitivity</h3>
+              <div><h2>Economic impact and sensitivity</h2>
               <p class="desc">Economic impact, cost-benefit and site-comparison studies, run as a fixed sequence of checked steps. The claim and what it is compared against come first. Every assumption carries its source and a range, at least two approaches of different kinds are compared, and each result is stress-tested before it is reported.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Software</span><span>Not yet released</span></p>
-              <div><h3>Urban Morpho Engine</h3>
+              <div><h2>Urban Morpho Engine</h2>
               <p class="desc">Gathers the public data on a site into one database and draws it as a set of maps: buildings and streets, census counts, jobs and health, land cover, greenery and heat, transit stops and places. It spreads population from census areas to buildings, so a site can be read block by block.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Software</span><span>Not yet released</span></p>
-              <div><h3>Hydrology screening</h3>
+              <div><h2>Hydrology screening</h2>
               <p class="desc">From terrain, land cover and soils to drainage, runoff and flood hazard, under several climate cases.</p></div>
             </li>
             <li class="entry">
               <p class="ctx"><span>2026</span><span>Software</span><span>Not yet released</span></p>
-              <div><h3>Environmental impact screening</h3>
+              <div><h2>Environmental impact screening</h2>
               <p class="desc">First estimates of what a facility does to its surroundings: air, noise, traffic, water.</p></div>
             </li>
           </ol>

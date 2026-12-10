@@ -106,9 +106,9 @@ a:hover { text-decoration-thickness: 2px; }
 .entry:first-child { margin-top: 10px; border-top: 1px solid var(--rule); }
 .ctx { margin: 0; font-size: 13px; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ctx span { display: block; }
-.entry h3 { margin: 0; font: 500 19px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em; }
-.entry h3 a { text-decoration: none; }
-.entry h3 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+.entry :is(h2, h3) { margin: 0; font: 500 19px/1.2 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.entry :is(h2, h3) a { text-decoration: none; }
+.entry :is(h2, h3) a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
 .desc { margin: 4px 0 0; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 
 /* the board */
@@ -254,6 +254,11 @@ figcaption .src { display: block; margin-top: 4px; }
   .bar nav { order: 3; margin-left: 0; width: 100%; justify-content: space-between; gap: 4px 12px; }
 }
 @media (max-width: 359px) { .bar nav { font-size: 13.5px; gap: 4px 8px; } }
+/* The home page's heading is the name; it keeps the name's look. */
+.name-h { display: flex; margin: 0; font: inherit; }
+/* A link only a keyboard user meets: hidden until it has focus. */
+.skip:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.skip:focus { display: inline-block; margin: 0 0 10px; }
 /* Figures start at the page's left edge. The board's justify-self: end above belongs to the old
    two-column layout; browsers that apply justify-self to blocks pushed the board right. */
 .board { justify-self: start; }
