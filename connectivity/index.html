@@ -31,6 +31,19 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 va
 .bar nav { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 20px; font-size: 15px; }
 .bar nav a { text-decoration: none; } .bar nav a:hover { text-decoration: underline; }
 .bar nav a[aria-current="page"] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+/* as in assets/site.css: Contact beside the name on a phone, the trail, the contact footer */
+.to-contact { font-size: 15px; text-decoration: none; } .to-contact:hover { text-decoration: underline; }
+@media (max-width: 520px) {
+  .bar .to-contact { order: 1; margin-left: auto; }
+  .bar .motto { order: 2; flex-basis: 100%; }
+  .bar nav { order: 3; margin-left: 0; width: 100%; justify-content: space-between; gap: 4px 12px; }
+}
+@media (max-width: 420px) { .bar .name { font-size: 24px; } }
+@media (max-width: 359px) { .bar nav { font-size: 13.5px; gap: 4px 8px; } }
+.crumb { margin: 0; padding: 26px 0 0; font-size: 13px; color: var(--muted); }
+.crumb a { text-decoration: none; } .crumb a:hover { text-decoration: underline; }
+.foot { display: flex; flex-wrap: wrap; gap: 6px 28px; margin-top: 56px; padding-top: 12px; border-top: 1px solid var(--ink); font-size: 14px; color: var(--ink-2); }
+.foot a { text-decoration: none; } .foot a:hover { text-decoration: underline; }
 main { padding-top: 28px; display: grid; gap: 36px; }
 main > * { min-width: 0; }
 a { color: inherit; }
@@ -150,7 +163,9 @@ footer { border-top: 1px solid var(--ink); margin-top: 20px; padding-top: 10px; 
   <a class="name" href="../">Henry Heligas</a>
   <span class="motto">Design with data</span>
   <nav aria-label="Site"><a href="../research/" aria-current="page">Research</a><a href="../tools/">Tools</a><a href="../teaching/">Teaching</a><a href="../praxis/">Praxis</a><a href="../games/">Games</a></nav>
+  <a class="to-contact" href="#contact">Contact</a>
 </header>
+<p class="crumb"><a href="../">Henry Heligas</a> / <a href="../research/">Research</a> / City Connectivity</p>
 <main>
   <header>
     <h1>City Connectivity</h1>
@@ -274,6 +289,11 @@ footer { border-top: 1px solid var(--ink); margin-top: 20px; padding-top: 10px; 
 
   <footer>Data built 2026-11-29. Streets © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors. Study and page by Henry Heligas. The code for both was written largely by an AI assistant, Claude, at his direction.</footer>
 </main>
+<footer class="foot" id="contact">
+  <a href="mailto:hello@henryheligas.us">hello@henryheligas.us</a>
+  <a href="https://github.com/henry-heligas">github.com/henry-heligas</a>
+  <span>Chicago, Illinois</span>
+</footer>
 </div>
 
 <script>

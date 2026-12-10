@@ -243,6 +243,21 @@ figcaption .src { display: block; margin-top: 4px; }
   :root:not([data-theme="light"]) body.landing { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='22.517' viewBox='0 0 39 22.517'%3E%3Cpath d='M0 11.2585L6.5 0H19.5L26 11.2585L19.5 22.517H6.5ZM26 11.2585H39' fill='none' stroke='%232b2b28' stroke-width='1'/%3E%3C/svg%3E"); }
 }
 
+/* Contact stands apart from the section links: at the end of the bar on wide screens, and beside
+   the name on a phone, where the motto and then the section links take a line each. */
+.to-contact { font-size: 15px; text-decoration: none; }
+.to-contact:hover { text-decoration: underline; }
+.motto + .to-contact { margin-left: auto; }
+@media (max-width: 520px) {
+  .bar .to-contact { order: 1; margin-left: auto; }
+  .bar .motto { order: 2; flex-basis: 100%; }
+  .bar nav { order: 3; margin-left: 0; width: 100%; justify-content: space-between; gap: 4px 12px; }
+}
+@media (max-width: 359px) { .bar nav { font-size: 13.5px; gap: 4px 8px; } }
+/* Figures start at the page's left edge. The board's justify-self: end above belongs to the old
+   two-column layout; browsers that apply justify-self to blocks pushed the board right. */
+.board { justify-self: start; }
+
 /* five doors */
 .tree { padding: 11px 0 12px; }
 .tree b { font-size: clamp(24px, 2.4vw, 30px); }

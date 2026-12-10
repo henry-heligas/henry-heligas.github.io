@@ -21,7 +21,7 @@
   <header class="bar">
     <a class="name" href="../">Henry Heligas</a>
     <span class="motto">Design with data</span>
-    <nav aria-label="Site"><a href="../research/" aria-current="page">Research</a><a href="../tools/">Tools</a><a href="../teaching/">Teaching</a><a href="../praxis/">Praxis</a><a href="../games/">Games</a><a href="#contact">Contact</a></nav>
+    <nav aria-label="Site"><a href="../research/" aria-current="page">Research</a><a href="../tools/">Tools</a><a href="../teaching/">Teaching</a><a href="../praxis/">Praxis</a><a href="../games/">Games</a></nav><a class="to-contact" href="#contact">Contact</a>
   </header>
 
   <p class="crumb"><a href="../">Henry Heligas</a> / Research</p>
@@ -57,24 +57,24 @@
               <p class="desc">Towards a more child-friendly city: what a street network lets a child reach alone.</p></div>
             </li>
             <li class="entry">
-              <p class="ctx"><span>2023</span><span>Paper</span><span><i>Prometheus</i>, vol. 6</span><span class="hat">Inquiry</span></p>
-              <div><h3><a href="https://prometheus.library.iit.edu/index.php/journal/article/view/161">Street Smart and School Catchments</a></h3>
-              <p class="desc">A walkability analysis of Chicago Public Schools: who can walk to school, and who cannot.</p></div>
-            </li>
-            <li class="entry">
               <p class="ctx"><span>2024</span><span>Talk</span><span class="hat">Inquiry</span></p>
               <div><h3><a href="https://newmedia.ufm.edu/autor/henry-heligas">Efficiency vs Resilience in Urban Networks</a></h3>
               <p class="desc">A talk on what a city gives up when its networks are tuned only for speed.</p></div>
             </li>
             <li class="entry">
-              <p class="ctx"><span>Talk and article</span><span><i>Prometheus</i>, vol. 7</span><span class="hat">Inquiry</span></p>
-              <div><h3>Mid-Rise with a High Dive</h3>
-              <p class="desc">Affordable housing built around a public swimming pool. Given at a symposium and published in <i>Prometheus</i>, with an early prototype of the algorithmic cartography used in later work.</p></div>
-            </li>
-            <li class="entry">
               <p class="ctx"><span>2024</span><span>Essay</span><span>Unpublished</span><span class="hat">Advocacy</span></p>
               <div><h3>Sitte, Burnham, Cox: “Changing the Map” of Chicago?</h3>
               <p class="desc">On Maurice Cox’s claim that a map can undo the harm a map has done, read through the history of mapping cities. Written as a student researcher for Maurice Cox, Maria Villalobos Hernandez and Michelangelo Sabatino on their book <a href="https://press.uchicago.edu/ucp/books/book/distributed/M/bo257342376.html"><i>Maurice Cox: The Soul of the City</i></a> (Park Books, 2025), with access to Cox and his archives.</p></div>
+            </li>
+            <li class="entry">
+              <p class="ctx"><span>2023</span><span>Paper</span><span><i>Prometheus</i>, vol. 6</span><span class="hat">Inquiry</span></p>
+              <div><h3><a href="https://prometheus.library.iit.edu/index.php/journal/article/view/161">Street Smart and School Catchments</a></h3>
+              <p class="desc">A walkability analysis of Chicago Public Schools: who can walk to school, and who cannot.</p></div>
+            </li>
+            <li class="entry">
+              <p class="ctx"><span>Talk and article</span><span><i>Prometheus</i>, vol. 7</span><span class="hat">Inquiry</span></p>
+              <div><h3>Mid-Rise with a High Dive</h3>
+              <p class="desc">Affordable housing built around a public swimming pool. Given at a symposium and published in <i>Prometheus</i>, with an early prototype of the algorithmic cartography used in later work.</p></div>
             </li>
           </ol>
         </section>
@@ -124,10 +124,27 @@
   const by = (i, d) => [...P].sort((a, b) => d * (a[i] - b[i]))[0];
   for (const p of new Set([by(2, -1), by(3, -1), by(3, 1)])) {
     const px = X(p[2]), right = px > W - 150;
-    g += `<text class="lab" x="${(px + (right ? -8 : 8)).toFixed(1)}" y="${(Y(p[3]) + 4).toFixed(1)}" text-anchor="${right ? 'end' : 'start'}">${esc(nm(p))}</text>`;
+    g += `<text class="lab" data-px="${px.toFixed(1)}" data-py="${Y(p[3]).toFixed(1)}" x="${(px + (right ? -8 : 8)).toFixed(1)}" y="${(Y(p[3]) + 4).toFixed(1)}" text-anchor="${right ? 'end' : 'start'}">${esc(nm(p))}</text>`;
   }
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
   svg.innerHTML = g;
+  // a label goes right of its dot, else left, above or below (centred, or ending or starting at the dot):
+  // the first place where it stays in the plot and covers no other dot (measured after drawing, so it
+  // holds at every width)
+  const dots = [...svg.querySelectorAll('circle.pt')].map((c) => [+c.getAttribute('cx'), +c.getAttribute('cy')]);
+  for (const t of svg.querySelectorAll('text.lab')) {
+    const px = +t.dataset.px, py = +t.dataset.py;
+    let best = null;
+    for (const [dx, dy, a] of [[8, 4, 'start'], [-8, 4, 'end'], [0, -9, 'middle'], [4, -9, 'end'], [-4, -9, 'start'], [0, 17, 'middle'], [4, 17, 'end'], [-4, 17, 'start']]) {
+      t.setAttribute('x', (px + dx).toFixed(1)); t.setAttribute('y', (py + dy).toFixed(1)); t.setAttribute('text-anchor', a);
+      const b = t.getBBox(), out = b.x < M.l || b.x + b.width > W || b.y < 0 || b.y + b.height > H - M.b;
+      const covered = dots.filter(([cx, cy]) => (cx !== px || cy !== py) && cx + 4 > b.x && cx - 4 < b.x + b.width && cy + 4 > b.y && cy - 4 < b.y + b.height).length;
+      const score = (out ? 100 : 0) + covered;
+      if (!best || score < best[0]) best = [score, dx, dy, a];
+      if (!score) break;
+    }
+    t.setAttribute('x', (px + best[1]).toFixed(1)); t.setAttribute('y', (py + best[2]).toFixed(1)); t.setAttribute('text-anchor', best[3]);
+  }
   };
   draw();
   if ('ResizeObserver' in window) new ResizeObserver(draw).observe(svg.parentElement);
