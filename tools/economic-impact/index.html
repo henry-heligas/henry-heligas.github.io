@@ -40,27 +40,32 @@
         <h1 class="head" id="case-h">Economic impact and sensitivity <small>Case</small></h1>
         <p class="lead">Economic impact, cost-benefit and site-comparison studies, run as a fixed sequence of checked steps. Below is one real run, on public data.</p>
         <p class="case-note"><b>A sample study.</b> No client asked for it, and no agency has reviewed, endorsed or adopted it. An AI agent (Claude Code) derived its inputs, ran the engine and drafted it. Its choices, including which approach carries the figures, await my review, and no one has yet signed off a figure: do not use them to make decisions. See <a href="../../notes/">About this site</a>.</p>
+        <ul class="case-sum" aria-label="In short">
+          <li><b>$470 million</b> a year: what the extra driving linked to Buffalo’s suburban connectivity gap costs (between $220 million and $690 million).</li>
+          <li><b>$64 million</b> a year might be avoided by closing a quarter of the gap (between $26 million and $120 million).</li>
+          <li><b>One judgement</b> can halve it: how much of the link between connectivity and driving is cause and effect. The study leaves it open and shows both readings.</li>
+        </ul>
         <ol class="entries">
-          <li class="entry">
-            <p class="ctx"><span>The case</span></p>
+          <li class="entry" id="question">
+            <p class="ctx"><span><a class="self" href="#question">The case</a></span></p>
             <div><h2>What a connectivity gap costs in Buffalo</h2>
             <p class="desc">The Buffalo urban area has about 949,000 residents. Its central cities, Buffalo and Cheektowaga, have more connected streets and much more transit than its suburbs. Across the 100 largest US urban areas, better-connected places drive less per person, even with density and income held equal (<a href="../../connectivity/">the City Connectivity atlas</a>).</p>
             <p class="desc">The study asks what the extra driving associated with the suburbs’ lower connectivity costs each year, and what closing part of that gap would be worth. Cost means what drivers pay to run their vehicles, what each mile imposes on other people (congestion, crashes, noise and air pollution), and climate damage.</p></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>What went in</span></p>
+          <li class="entry" id="inputs">
+            <p class="ctx"><span><a class="self" href="#inputs">What went in</a></span></p>
             <div><h2>A ledger of 36 inputs</h2>
             <p class="desc">Each input carries its source, the passage it rests on, a range, and whether it is published or judged: federal road statistics, USDOT’s 2026 costs per mile, New York State’s value of carbon, published travel studies, and the atlas’s own estimates for Buffalo.</p>
             <p class="desc">Before any figure, the comparison case: nothing new is done, and the suburbs keep the connectivity they have.</p></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>What the tool did</span></p>
+          <li class="entry" id="method">
+            <p class="ctx"><span><a class="self" href="#method">What the tool did</a></span></p>
             <div><h2>Three approaches, then a stress test</h2>
             <p class="desc">It worked the question three ways that differ in kind: the atlas’s relation across 100 urban areas; the same relation split into streets and transit; and household travel studies, which measure people rather than cities.</p>
             <p class="desc">Every run checks its own results for plausibility, and all passed. Then each input was moved alone across its range, all of them were drawn together 2,000 times (and again with a second seed, to see the answer hold), and the tool searched for the value at which each input would halve the answer.</p></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>What came out</span></p>
+          <li class="entry" id="results">
+            <p class="ctx"><span><a class="self" href="#results">What came out</a></span></p>
             <div><h2>About $470 million a year</h2>
             <p class="desc">The driving associated with the gap costs about $470 million a year, between $220 million and $690 million. Most of it falls on the drivers themselves: $310 million in running costs, against $100 million in congestion, crashes, noise and air pollution borne by others, and $56 million in climate damage.</p>
             <p class="desc">Closing a quarter of the gap might avoid about $64 million a year, between $26 million and $120 million. Household travel studies give lower figures; the two ranges overlap.</p>
@@ -81,8 +86,8 @@
               <figcaption><span><b>Fig. 1.</b> The yearly cost of driving in each case: the central value, and the range from the 5th to the 95th percentile of 2,000 joint draws. In 2024 dollars, once the change has fully worked through. Not set against the cost of any programme.</span></figcaption>
             </figure></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>What drives it</span></p>
+          <li class="entry" id="drivers">
+            <p class="ctx"><span><a class="self" href="#drivers">What drives it</a></span></p>
             <div><h2>One judgement can halve it</h2>
             <p class="desc">For the quarter-of-the-gap figure, five inputs move the answer most. Only one can push it below $30 million, about half, while staying inside its range: the share of the association that is cause, which does so at 0.23. The others would have to leave their ranges. Of the joint draws, 9% fall below $30 million.</p>
             <p class="desc">That share is a judgement, not a measurement: studies that correct for people choosing where to live keep between a third and nearly all of the association. The study carries it as an open question and shows the face-value reading beside it.</p>
@@ -99,13 +104,13 @@
               <figcaption><span><b>Fig. 2.</b> Each input moved alone across its range, everything else at its central value. The solid line is the central figure, $64 million; the dashed line is $30 million.</span></figcaption>
             </figure></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>Limits</span></p>
+          <li class="entry" id="limits">
+            <p class="ctx"><span><a class="self" href="#limits">Limits</a></span></p>
             <div><h2>What it does not say</h2>
             <p class="desc">It does not show that connectivity causes less driving: it compares whole urban areas at one time, and people who prefer to drive less may choose connected places. It does not observe driving inside Buffalo, since federal statistics give the urban area as a whole. And it does not cost any programme, so there is no benefit-cost ratio; the figures are yearly values once a change has worked through, which would take decades.</p></div>
           </li>
-          <li class="entry">
-            <p class="ctx"><span>Sources</span></p>
+          <li class="entry" id="sources">
+            <p class="ctx"><span><a class="self" href="#sources">Sources</a></span></p>
             <div><h2>Where the figures come from</h2>
             <p class="desc">Every figure on this page is read from the study’s own records: runs R1 to R3 and sweeps T1 to T10, made with the eia engine 0.7.0 on 10 December 2026 (UTC), at revision 3f61c3b of the study. Values are rounded to two significant figures. The engine’s code is not public yet.</p>
             <p class="desc">Data: the City Connectivity atlas (<a href="https://doi.org/10.5281/zenodo.24813601">doi:10.5281/zenodo.24813601</a>), whose tables are CC BY 4.0 and whose street measures derive from OpenStreetMap data, © OpenStreetMap contributors (ODbL); transit timetables from the Niagara Frontier Transportation Authority; prices from USDOT’s 2026 benefit-cost guidance, FHWA and New York State’s value of carbon.</p></div>

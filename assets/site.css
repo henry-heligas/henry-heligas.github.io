@@ -267,6 +267,10 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
    (by build/build-cases.py) so their text stays readable at every width and follows dark mode. */
 .case-note { margin: 16px 0 0; padding: 10px 0; max-width: 640px; border-top: 2px solid var(--mark); border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .case-note b { color: var(--ink); font-weight: 600; }
+.case-sum { list-style: none; margin: 18px 0 4px; padding: 0; max-width: 640px; display: grid; gap: 10px; font-size: 15px; line-height: 1.4; color: var(--ink-2); }
+.case-sum b { display: block; font: 500 26px/1.1 var(--display); color: var(--ink); letter-spacing: .01em; }
+.ctx a.self { color: inherit; text-decoration: none; } .ctx a.self:hover, .ctx a.self:focus-visible { text-decoration: underline; }
+.entry[id] { scroll-margin-top: 16px; }
 .case-fig { margin: 18px 0 6px; max-width: 640px; }
 .case-fig .key { margin-top: 0; }
 .sw-dot, .sw-ring { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
