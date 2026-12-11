@@ -6,3 +6,6 @@ node_modules/
 *.draft.html
 # Project pages are drafts until listed here, one line each:  !work/<page>/
 work/*
+
+# The owner's waivers for uses of 'architect' (build/launch.py). Only the owner adds lines.
+build/architect-waivers.txt

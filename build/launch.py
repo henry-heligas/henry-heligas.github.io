@@ -11,12 +11,13 @@ beside it without the held parts:
                                  becomes one line, "Under construction."
   <!--NOT-PUBLISHED-->           no public page is written, and an old one is deleted
 
-It stops if a public page would still carry an unconfirmed fact or a link to a draft.
+It stops if a public page would still carry an unconfirmed fact or a link to a draft, or
+uses a word starting "architect" in a sentence the owner has not waived (see WAIVERS).
 It then writes sitemap.xml: every public page, built here or by the other builders
 (the atlas, Catchment), except the ones still under construction.
 Run from the site root:  python3 build/launch.py
 """
-import glob, os, re, sys
+import glob, html, os, re, subprocess, sys
 out, withheld, building = [], [], set()
 for src in sorted(glob.glob("**/*.draft.html", recursive=True)):
     s = open(src, encoding="utf8").read()
@@ -46,6 +47,39 @@ for f in glob.glob("**/*.html", recursive=True):
         if os.path.relpath(w, os.path.dirname(f) or ".").removesuffix("index.html") in re.findall(r'href="([^"#]*)"', s): bad.append(f"{f}: links to {w}, which is not published")
     if "draft.html" in s: bad.append(f"{f}: links to a draft")
     if "<!--HOLD" in s or "<!--LAUNCH" in s or "<!--UNDER" in s or "<!--/HOLD" in s: bad.append(f"{f}: hold marker left in")
+# The owner holds no architecture licence: no public page may advertise architectural services or call the owner an
+# architect. Every visible use of a word starting "architect" (architect, architecture, architectural, ...) stops the
+# launch unless the owner has waived that exact sentence on that page. Only the owner adds a waiver: one line,
+# "page<TAB>sentence", in WAIVERS, a file that stays on this machine. A changed sentence needs a new waiver.
+WAIVERS = "build/architect-waivers.txt"
+BLOCK = r"</?(?:p|h[1-6]|li|ul|ol|div|section|article|header|footer|nav|main|aside|figure|figcaption|table|tr|td|th|dl|dt|dd|blockquote|title|br|hr)\b[^>]*>"
+def architect_sentences(page):
+    """Each visible sentence of a page, or attribute text a reader or a link preview shows, that uses the word."""
+    s = re.sub(r"<(script|style)\b.*?</\1>", " ", page, flags=re.S | re.I)
+    s = re.sub(r"<!--.*?-->", " ", s, flags=re.S)
+    shown = re.findall(r'\b(?:content|alt|title|aria-label)="([^"]*)"', s)
+    s = re.sub(r"<[^>]+>", "", re.sub(BLOCK, "\n", s, flags=re.I))
+    for chunk in s.split("\n") + shown:
+        for sentence in re.split(r"(?<=[.!?])(?<!\b[A-Z]\.)\s+", " ".join(html.unescape(chunk).split())):
+            if re.search(r"\barchitect", sentence, re.I): yield sentence
+public = [f for f in sorted(glob.glob("**/*.html", recursive=True))
+          if not f.endswith(".draft.html") and not f.startswith(("build/", "node_modules/"))]
+try:  # pages git ignores (work/ drafts of project pages) are never published
+    ignored = set(subprocess.run(["git", "check-ignore", "--stdin"], input="\n".join(public),
+                                 capture_output=True, text=True).stdout.splitlines())
+except OSError:
+    ignored = set()
+waived = set()
+if os.path.exists(WAIVERS):
+    for line in open(WAIVERS, encoding="utf8"):
+        if line.strip() and not line.startswith("#"):
+            page, _, sentence = line.rstrip("\n").partition("\t")
+            waived.add((page, " ".join(sentence.split())))
+unwaived = [f"{f}\t{s}" for f in public if f not in ignored
+            for s in architect_sentences(open(f, encoding="utf8").read()) if (f, s) not in waived]
+if unwaived:
+    bad.append(f"'architect' used without the owner's waiver. Only the owner may waive a use, by adding its line "
+               f"to {WAIVERS}:\n    " + "\n    ".join(unwaived))
 if bad: sys.exit("launch.py: not publishable\n  " + "\n  ".join(bad))
 for dst, held in out: print(f"{dst}: written, {held} part(s) held back")
 for w in withheld: print(f"{w}: not published")
