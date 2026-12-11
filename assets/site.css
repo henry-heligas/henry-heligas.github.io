@@ -262,3 +262,49 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
 
 /* which hat a piece was made under; explained on the Interests page */
 .ctx .hat { color: var(--ink); font-weight: 500; }
+
+/* Case pages (tools/<tool>/): a note saying what kind of case it is, and charts drawn in HTML
+   (by build/build-cases.py) so their text stays readable at every width and follows dark mode. */
+.case-note { margin: 16px 0 0; padding: 10px 0; max-width: 640px; border-top: 2px solid var(--mark); border-bottom: 1px solid var(--rule); font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+.case-note b { color: var(--ink); font-weight: 600; }
+.case-fig { margin: 18px 0 6px; max-width: 640px; }
+.case-fig .key { margin-top: 0; }
+.sw-dot, .sw-ring { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.sw-dot, .sw-ring { flex: none; }
+.sw-ring { background: var(--paper); border: 1.5px solid var(--ink); }
+.rc { --lab: 150px; list-style: none; margin: 8px 0 0; padding: 0; font-variant-numeric: tabular-nums; }
+.rc-group { margin: 12px 0 0; font-size: 13px; font-weight: 600; color: var(--ink); }
+.rc-row { display: grid; grid-template-columns: var(--lab) minmax(0, 1fr); column-gap: 12px; align-items: center; }
+.rc-lab { font-size: 13px; line-height: 1.3; color: var(--ink-2); padding: 3px 0; }
+.rc-lab small { display: block; font-size: 12px; color: var(--muted); }
+.rc-track { position: relative; height: 30px;
+  background: repeating-linear-gradient(to right, var(--rule) 0 1px, transparent 1px calc(100% / var(--ticks))); }
+.rc-bar { position: absolute; top: 50%; height: 2px; margin-top: -1px; border-radius: 1px; background: var(--ink); }
+.rc-bar.thick { height: 10px; margin-top: -5px; border-radius: 2px; }
+.rc-dot { position: absolute; top: 50%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--paper); }
+.alt .rc-bar { background: var(--muted); }
+.alt .rc-dot { background: var(--paper); border: 1.5px solid var(--ink); }
+.rc-val { position: absolute; top: 50%; padding: 0 6px; background: var(--paper); transform: translateY(-50%); font-size: 13px; color: var(--ink); white-space: nowrap; }
+.rc-val.before { transform: translate(-100%, -50%); }
+.rc-line { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px solid var(--ink); }
+.rc-line.dash { border-left: 1.5px dashed var(--muted); }
+.rc-axis { position: relative; height: 22px; margin: 2px 0 0 calc(150px + 12px); border-top: 1px solid var(--ink); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rc-axis span { position: absolute; top: 4px; transform: translateX(-50%); }
+.rc-axis span:first-child { transform: none; }
+.rc-axis span:last-child { transform: translateX(-100%); }
+.rc.num .rc-row { grid-template-columns: var(--lab) minmax(0, 1fr) 92px; }
+.rc-num { padding-left: 12px; font-size: 13px; color: var(--ink); text-align: right; white-space: nowrap; }
+.rc-axis.num { margin-right: 92px; }
+.rc-v2 { display: none; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.rc-axis-t { margin: 0 0 0 calc(150px + 12px); font-size: 12px; color: var(--muted); }
+@media (max-width: 560px) {
+  .rc-row { grid-template-columns: minmax(0, 1fr); }
+  .rc-lab { padding: 6px 0 0; }
+  .rc-axis, .rc-axis-t { margin-left: 0; }
+  .rc-v2 { display: inline; color: var(--ink); }
+  .rc-num { display: none; }
+  .rc.num .rc-row { grid-template-columns: minmax(0, 1fr); }
+  .rc-axis.num { margin-right: 0; }
+}
+@media (max-width: 420px) { .rc-axis span:nth-child(even) { display: none; } }
