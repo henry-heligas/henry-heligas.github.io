@@ -83,6 +83,12 @@ if unwaived:
 if bad: sys.exit("launch.py: not publishable\n  " + "\n  ".join(bad))
 for dst, held in out: print(f"{dst}: written, {held} part(s) held back")
 for w in withheld: print(f"{w}: not published")
+# So a waiver the owner did not write shows up: how many were read, and when the file last changed.
+if os.path.exists(WAIVERS):
+    changed = __import__("datetime").datetime.fromtimestamp(os.path.getmtime(WAIVERS)).strftime("%Y-%m-%d %H:%M")
+    print(f"{WAIVERS}: {len(waived)} waiver(s) read, file last changed {changed}")
+else:
+    print(f"{WAIVERS}: no waivers")
 # The sitemap: every public page (a folder's index.html), whoever built it, except pages under construction.
 pages = sorted(f for f in glob.glob("**/index.html", recursive=True)
                if not f.startswith(("build/", "node_modules/", "work/")) and f not in building)
