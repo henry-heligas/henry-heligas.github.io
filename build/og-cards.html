@@ -6,7 +6,7 @@
        python3 -m http.server 8765 --bind 127.0.0.1
        chrome-headless-shell --hide-scrollbars --window-size=1200,630 --virtual-time-budget=5000 \
          --screenshot=assets/og.png "http://127.0.0.1:8765/build/og-cards.html?card=site"
-     Fonts come from assets/fonts. The drawing and the chart are the ones on the home and Research pages, from the same data. -->
+     Fonts come from assets/fonts. The drawing is the home page's; the chart plots the atlas's own summary (connectivity/summary.js). -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -69,7 +69,7 @@ if (card === 'site') {
   $('#h').textContent = 'City Connectivity';
   $('#t').textContent = 'The 100 largest US urban areas, scored on their streets and their transit, beside how much their residents drive.';
   $('#w').textContent = 'henryheligas.us/connectivity';
-  // the Research page's Fig. 1, without labels: connectivity index against vehicle-miles per person per day
+  // the atlas in one chart: connectivity index against vehicle-miles per person per day
   const P = window.CONNECTIVITY.cities, W = 560, H = 526, M = { l: 40, r: 8, t: 30, b: 34 };
   const xs = P.map((p) => p[2]), ys = P.map((p) => p[3]);
   const x0 = Math.floor(Math.min(...xs) * 2) / 2, x1 = Math.ceil(Math.max(...xs) * 2) / 2;

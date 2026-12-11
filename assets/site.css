@@ -61,20 +61,6 @@ a:hover { text-decoration-thickness: 2px; }
 .board { justify-self: end; width: min(100%, calc((100vh - 150px) * var(--ar, .82))); }
 .lead { margin: 12px 0 2px; color: var(--ink-2); font-size: 15px; max-width: 52ch; }
 
-/* Fig. 1: the scatter */
-#scatter { display: block; width: 100%; height: auto; overflow: visible; }
-#scatter .grid { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#scatter .axis { stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#scatter text { font: 400 12px var(--text); fill: var(--muted); }
-#scatter .t { fill: var(--ink-2); }
-#scatter .lab { fill: var(--ink); font: 500 13px var(--display); text-transform: uppercase; letter-spacing: .03em; paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
-#scatter .pt { fill: var(--ink); stroke: var(--paper); stroke-width: 1.5; }
-#scatter .pt.sub { fill: var(--paper); stroke: var(--ink); }
-#scatter a:hover .pt, #scatter a:focus-visible .pt { fill: var(--mark); stroke: var(--mark); }
-#scatter a:focus { outline: none; }
-#scatter .hit { fill: transparent; }
-.sw-core, .sw-sub { width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
-.sw-sub { background: var(--paper); border: 1.5px solid var(--ink); }
 .plate { position: relative; }
 
 .statement { margin: 0 0 36px; font-size: clamp(22px, 2.2vw, 27px); line-height: 1.32; letter-spacing: -.005em; }
