@@ -10,6 +10,7 @@
   --paper: #ffffff; --ink: #121211; --ink-2: #45453f; --muted: #6b6b65; --rule: #d9d8d1;
   --ghost: #dddcd5; --built: #f2f1ec; --built-line: #8f8f88; --water: #a6bfcb;
   --mark: #d4401b; --mark-soft: rgba(212, 64, 27, 0.12);
+  --viz: #d4401b;
   --k1: #d3b140; --k2: #c69908; --k3: #b38305; --k4: #a06e01; --k5: #8c5a01; --k6: #774700; --k7: #633600;
   --display: "Oswald", "Arial Narrow", sans-serif;
   --text: "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
@@ -19,6 +20,7 @@
     --paper: #121211; --ink: #e8e6df; --ink-2: #b8b8b0; --muted: #94948c; --rule: #33332f;
     --ghost: #2b2b28; --built: #1c1c1a; --built-line: #6f6f68; --water: #2f4a56;
     --mark: #ff6a3d; --mark-soft: rgba(255, 106, 61, 0.16);
+    --viz: #fd683b;
     --k1: #854a01; --k2: #9c5f02; --k3: #b37400; --k4: #c98b01; --k5: #dea20b; --k6: #f1bc1c; --k7: #fad86a;
     color-scheme: dark;
   }
@@ -27,6 +29,7 @@
   --paper: #121211; --ink: #e8e6df; --ink-2: #b8b8b0; --muted: #94948c; --rule: #33332f;
   --ghost: #2b2b28; --built: #1c1c1a; --built-line: #6f6f68; --water: #2f4a56;
   --mark: #ff6a3d; --mark-soft: rgba(255, 106, 61, 0.16);
+  --viz: #fd683b;
   --k1: #854a01; --k2: #9c5f02; --k3: #b37400; --k4: #c98b01; --k5: #dea20b; --k6: #f1bc1c; --k7: #fad86a;
   color-scheme: dark;
 }
@@ -313,3 +316,47 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
   .rc-axis.num { margin-right: 0; }
 }
 @media (max-width: 420px) { .rc-axis span:nth-child(even) { display: none; } }
+/* A chart's one series wears --viz, checked with the dataviz palette validator against each surface: #d4401b on
+   white, and #fd683b on #121211 (the dark accent, #ff6a3d, sits just above the band for dark marks). Labels keep the text inks. */
+.rc.viz .rc-bar { height: 4px; margin-top: -2px; border-radius: 2px; background: var(--viz); }
+.rc.viz .rc-dot { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--viz); }
+.sw-dot.viz { width: 10px; height: 10px; background: var(--viz); }
+.sw-bar { flex: none; width: 22px; height: 4px; border-radius: 2px; background: var(--viz); }
+/* Tables on case pages (Table 1 and each chart's table view), after the atlas page's ranking table */
+.case-fig .scroll { overflow-x: auto; }
+.case-fig table { border-collapse: collapse; width: 100%; font-size: 14px; }
+.case-fig th, .case-fig td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+.case-fig thead th { font-weight: 600; color: var(--ink-2); font-size: 13px; border-bottom-color: var(--ink); }
+.case-fig thead td { border-bottom-color: var(--ink); }
+.case-fig tbody th { font-weight: 400; color: var(--ink-2); }
+.case-fig th small { font-size: 12px; color: var(--muted); }
+.case-fig th.n, .case-fig td.n { text-align: right; font-variant-numeric: tabular-nums; }
+.case-fig tr.of th { padding-left: 24px; }
+.tv { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
+.tv summary { cursor: pointer; }
+.tv table { margin-top: 6px; }
+/* Two maps of one frame, compared by a divider (the script adds .on). Without it they show one after the other. */
+.cmp-pane + .cmp-pane { margin-top: 12px; }
+.cmp-lab { display: block; margin: 0 0 4px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.cmp-line, .cmp-how { display: none; }
+.cmp-range { position: absolute; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.cmp.on { position: relative; }
+.cmp.on .cmp-frame { position: relative; touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.cmp.on .cmp-pane + .cmp-pane { margin-top: 0; }
+.cmp.on .cmp-top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos, 50%)); }
+.cmp.on .cmp-lab { position: absolute; top: 8px; left: 8px; margin: 0; padding: 2px 6px; background: var(--paper); font-weight: 500; }
+.cmp.on .cmp-top .cmp-lab { left: auto; right: 8px; }
+.cmp.on .cmp-line { display: block; position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); width: 4px; margin-left: -2px;
+  background: var(--paper); border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); pointer-events: none; }
+.cmp-knob { position: absolute; top: 50%; left: 50%; width: 30px; height: 30px; transform: translate(-50%, -50%); display: grid; place-items: center;
+  background: var(--paper); border: 1px solid var(--ink); color: var(--ink); font-size: 15px; line-height: 1; }
+.cmp-range:focus-visible ~ .cmp-frame .cmp-knob { outline: 2px solid var(--ink); outline-offset: 2px; }
+.cmp.on .cmp-how { display: inline; }
+/* its legend: the issued maps' own entries and colours (hydroplan's flood sources; the drawing register's pens) */
+.case-fig .map-key { margin-top: 10px; list-style: none; }
+.map-key li { display: inline-flex; align-items: center; gap: 7px; }
+.lg { flex: none; width: 12px; height: 12px; }
+.lg-ground { background: #f1f1ee; border: 1px solid var(--rule); }
+.lg-river { background: #6da7ec; } .lg-sea { background: #184f95; } .lg-rain { background: #e8a33d; } .lg-both { background: #c2407a; }
+.ln { flex: none; width: 18px; height: 0; border-top: 1px solid #4a7fa5; }
+.ln-model { border-top: 2px solid #6da7ec; }

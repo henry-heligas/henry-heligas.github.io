@@ -18,10 +18,15 @@ A template carries tokens that this script fills:
 
 The hydrology case reads two runs, cop (Copernicus terrain) and fab (FABDEM). A key names one run
 (fab.set.storm_mm), every run (*.site, one value each) or neither (set.storm_mm: both runs must agree).
-Keys joined by commas give a range, "81–93%"; a/b is a ratio.
+Keys joined by commas give a range, "81–93%"; a/b is a ratio and a - b a difference (taken first).
   {{val:set.storm_mm}}  a setting or year as recorded    {{ha:cop.present.coastal_flooded_ha}}  hectares
+  {{km2:...}} square kilometres   {{mm:...}} millimetres   {{deg:...}} °C   {{chg:...}} +14%   {{pc:...}} 14%
+  {{people:*.pop.present.hrsl}} two significant figures, "6.1 million"   {{mn:...}} millions, 6.1   {{n:...}} a count
   {{pct:...}} a share   {{less:a/b}} {{more:a/b}} how much smaller or larger a is than b   {{times:a/b}}
   {{csi:*.jrc.critical_success_index}}    {{least:...}} the smallest share    {{about:...}} to the nearest 10%
+  Heads: set, site, cell, <case>.<field>, jrc, river, pop.<case>.<map>, emergent.<map>, emergent_ha, dense,
+  dense_km2, tier.<rain tier>, st.<rain uplift %>.<field>, ens.members, ens.<ssp>.<field>[.<p10|median|p90>]
+  {{fig:cases}}         the four climate cases (Table 1)     {{fig:people}}  people in the flood by case (Fig. 2)
   {{spots:noskill}}     the widest distance (m) within which the model finds the flooding spots no more often than chance
   {{sweep:plateau}}     the lowest swept stage (m) from which every higher stage fits JRC's map within 0.01 of the best
   {{img:<file>}}        a map in the page's folder; the page is not written while one is missing
@@ -213,6 +218,8 @@ def hydrology():
     def value(key):
         if "/" in key:
             a, b = key.split("/"); return value(a) / value(b)
+        if " - " in key:
+            a, b = key.split(" - "); return value(a) - value(b)
         run, _, rest = key.partition(".")
         if run not in rec:  # a value both runs share: they must agree
             vs = {value(f"{r}.{key}") for r in rec}
@@ -225,6 +232,20 @@ def hydrology():
         if head in cases: return next(c[tail] for c in s["summary"]["cases"] if c["case"] == head)
         if head == "jrc": return rec[run]["compare/jrc-rp100/metrics.json"]["cases"]["present/existing"][tail]
         if head == "river": return rec[run]["compare/osm-waterways/metrics.json"]["by_name"][tail]["captured_pct"] / 100
+        pop, ens = s["summary"]["population"], s["summary"]["ensemble"]
+        if head == "pop":  # residents in a case's flood extent, on one population map
+            case, m = tail.split("."); return pop["flooded"][f"{case}/existing"][m]
+        if head == "emergent": return pop["climate_emergent"][tail]  # residents flooded in 2100-upper but not today
+        if head == "emergent_ha": return s["summary"]["climate_emergent_flood_ha"]
+        if head == "dense": return pop["dense_share_of_flooded_pct"] / 100
+        if head == "dense_km2": return pop["dense_people_km2"]
+        if head == "tier": return s["summary"]["assumptions"]["rain_tiers"][tail]["rate_at_duration_pct_per_c"]
+        if head == "st":  # the stress test: rain raised alone, the sea as it is now
+            pct, f = tail.split("."); return next(x[f] for x in s["summary"]["stress_test"] if x["rain_uplift_pct"] == int(pct))
+        if head == "ens":
+            if tail in ("members", "simulations"): return ens[tail]
+            ssp, _, f = tail.partition("."); x = next(x for x in ens["spread"] if x["scenario"] == ssp)
+            return x[f] if f == "models" else x[f.split(".")[0]][f.split(".")[1]]
         raise KeyError(key)
 
     def noskill():
@@ -249,14 +270,81 @@ def hydrology():
         return f'src="{html.escape(name)}"{size}'
 
     pct = lambda v: f"{100 * v:.0f}%"
+    people = lambda v: f"{sig2(v) / 1e6:.1f} million" if sig2(v) >= 1e6 else f"{sig2(v):,.0f}"
     fmt = {"val": lambda v: f"{v:g}", "ha": lambda v: f"{v:,.0f}", "pct": pct, "least": pct, "csi": lambda v: f"{v:.2f}",
            "less": lambda v: pct(1 - v), "more": lambda v: pct(v - 1), "times": lambda v: f"{v:.1f}",
-           "about": lambda v: f"{10 * round(10 * v)}%"}
+           "about": lambda v: f"{10 * round(10 * v)}%", "km2": lambda v: f"{v / 100:,.0f}", "mm": lambda v: f"{v:,.0f}",
+           "deg": lambda v: f"{v:.1f}", "chg": lambda v: f"+{v:.0f}%", "pc": lambda v: f"{v:.0f}%", "people": people,
+           "mn": lambda v: f"{v / 1e6:.1f}", "n": lambda v: f"{v:,.0f}"}
     day = {datetime.fromisoformat(meta[r]["run_utc"]).strftime("%-d %B %Y") for r in runs.values()}
     provenance = (f"Every figure on this page is read from the study’s own records. They are its two runs, one on each terrain, made with "
                   f"hydroplan {made_by.pop()} on {' and '.join(sorted(day))} (UTC). The records are at revision {rev} of hydroplan’s "
                   f"repository, with the stage sweep behind the calibration, run on "
-                  f"{datetime.fromisoformat(sweep['written_utc']).strftime('%-d %B %Y')}. Areas are rounded to the hectare and shares to the percent.")
+                  f"{datetime.fromisoformat(sweep['written_utc']).strftime('%-d %B %Y')}. Areas are rounded to the square kilometre and shares to the percent. Counts of people are rounded to two "
+                  f"significant figures, or to the nearest 10,000 in Fig. 2.")
+
+    heads = [("present", "Today"), ("2050-central", "2050, central"), ("2100-upper", "2100, upper"), ("high-end", "High end")]
+    if [c for c, _ in heads] != cases: sys.exit(f"build-cases: the runs' cases are not the four this page describes: {cases}")
+
+    def cases_table():
+        # Table 1: what each case assumes and what it floods; ranges span the two terrains (and, for people, the two maps)
+        rows = [("Global warming, °C", "deg:{c}.gwl_c"), ("Rain in the storm, mm", "mm:{c}.precip_mm"),
+                ("Change in rain", "chg:{c}.precip_change_pct"), ("Sea-level rise, m", "val:{c}.sea_level_rise_m"),
+                ("Land flooded, km²", "km2:*.{c}.flooded_land_ha"), ("from the sea", "km2:*.{c}.coastal_flooded_ha"),
+                ("from rivers and creeks", "km2:*.{c}.riverine_flooded_ha"),
+                ("People on that land, millions", "mn:*.pop.{c}.ghs_pop_2020, *.pop.{c}.hrsl")]
+        out = ['<div class="scroll"><table class="cases">',
+               '<thead><tr><td></td>' + "".join(f'<th scope="col" class="n">{h}</th>' for _, h in heads) + "</tr></thead>", "<tbody>"]
+        for label, tok in rows:
+            sub = ' class="of"' if label.startswith("from") else ""
+            cells = ["–" if c == "present" and tok.startswith(("deg:", "chg:")) else fill(tok.format(c=c)) for c, _ in heads]
+            out.append(f'<tr{sub}><th scope="row">{label}</th>' + "".join(f'<td class="n">{v}</td>' for v in cells) + "</tr>")
+        out.append("</tbody></table></div>")
+        return "\n".join(out)
+
+    paths = [("ssp126", "Low emissions", "SSP1-2.6"), ("ssp245", "Intermediate", "SSP2-4.5"),
+             ("ssp370", "High emissions", "SSP3-7.0"), ("ssp585", "Highest emissions", "SSP5-8.5")]  # the IPCC's names for the paths
+
+    def people_chart():
+        # Fig. 2: residents in the 100-year flood extent by case, and for 2050 the model runs on each emissions path
+        # (10th to 90th percentile, median as a dot). Drawn for the Copernicus run only: FABDEM's figures appear only as text.
+        # One series, one hue (--viz, checked with the dataviz palette validator in both colour schemes); labels in the text inks.
+        s = rec["cop"]["summary.json"]["summary"]
+        case = {c["case"]: c for c in s["cases"]}
+        ens = {x["scenario"]: x for x in s["ensemble"]["spread"]}
+        if sorted(ens) != [p for p, _, _ in paths]: sys.exit(f"build-cases: the ensemble's paths are not the four this page describes: {sorted(ens)}")
+        m2 = lambda v: f"{v / 1e6:.2f}"
+        rows = [(None, "Today", "as recorded", case["present"]["gwl_c"], case["present"]["people_flooded"], None, None),
+                ("2050", "Central case", f"{case['2050-central']['gwl_c']:.1f} °C", case["2050-central"]["gwl_c"], case["2050-central"]["people_flooded"], None, None)]
+        for p, name, code in paths:
+            x = ens[p]; q = x["people_flooded"]
+            rows.append((None, name, f"{code}, {x['models']} models", x["gwl_c"]["median"], q["median"], q["p10"], q["p90"]))
+        rows += [("2100", "Upper case", f"{case['2100-upper']['gwl_c']:.1f} °C", case["2100-upper"]["gwl_c"], case["2100-upper"]["people_flooded"], None, None),
+                 (None, "High end", f"{case['high-end']['gwl_c']:.1f} °C", case["high-end"]["gwl_c"], case["high-end"]["people_flooded"], None, None)]
+        allv = [v for r in rows for v in r[4:] if v is not None]
+        step = 0.2e6; lo = math.floor(min(allv) / step) * step; hi = math.ceil(max(allv) / step) * step; ticks = round((hi - lo) / step)
+        x = lambda v: f"{100 * (v - lo) / (hi - lo):.2f}%"
+        out = [f'<ol class="rc viz" style="--ticks: {ticks}">']
+        table, cur = [], None
+        for group, name, small, gwl, mid, p10, p90 in rows:
+            if group: out.append(f'  <li class="rc-group">{group}</li>'); cur = group
+            span = f", {m2(p10)} to {m2(p90)} million across the model runs (10th to 90th percentile)" if p10 is not None else ""
+            say = f"{m2(mid)} million{span}"
+            out.append(f'  <li class="rc-row" title="{html.escape(f"{name} ({small}): {say}")}"><span class="rc-lab">{name} <small>{small}</small><span class="vh">: {say}</span></span>'
+                       f'<span class="rc-track" aria-hidden="true">'
+                       + (f'<span class="rc-bar" style="left:{x(p10)};width:{100 * (p90 - p10) / (hi - lo):.2f}%"></span>' if p10 is not None else "")
+                       + f'<span class="rc-dot" style="left:{x(mid)}"></span></span></li>')
+            table.append(f'<tr><th scope="row">{name}{f", {cur}" if cur else ""}{f" <small>{small}</small>" if p10 is not None else ""}</th><td class="n">{"–" if name == "Today" else f"{gwl:.1f}"}</td>'
+                         f'<td class="n">{m2(mid)}</td><td class="n">{f"{m2(p10)}–{m2(p90)}" if p10 is not None else ""}</td></tr>')
+        out.append("</ol>")
+        out.append('<div class="rc-axis" aria-hidden="true">' + "".join(f'<span style="left:{100 * i / ticks:.2f}%">{(lo + i * step) / 1e6:.1f}</span>' for i in range(ticks + 1)) + "</div>")
+        out.append(f'<p class="rc-axis-t">Millions of people; the axis starts at {lo / 1e6:.1f} million</p>')
+        out.append('<details class="tv"><summary>The chart as a table</summary><div class="scroll"><table>'
+                   '<thead><tr><th scope="col">Case</th><th scope="col" class="n">Warming, °C</th><th scope="col" class="n">People, millions</th>'
+                   '<th scope="col" class="n">Model runs, 10th–90th percentile</th></tr></thead><tbody>')
+        out += table
+        out.append("</tbody></table></div></details>")
+        return "\n".join(out)
 
     def fill(tok):
         kind, _, keys = tok.partition(":")
@@ -265,11 +353,13 @@ def hydrology():
         if tok == "sweep:plateau": return plateau()
         if kind == "img": return image(keys)
         if kind == "src": return source(keys)
+        if kind == "fig": return {"cases": cases_table, "people": people_chart}[keys]()
         vs = sorted({value(k.strip().replace("*", r)) for k in keys.split(",") for r in rec})  # "*": every run
         lo, hi = fmt[kind](vs[0]), fmt[kind](vs[-1])
         if kind == "least" or lo == hi: return lo
         if kind == "about": sys.exit(f"build-cases: {keys} differ by more than 'about' allows: {lo}, {hi}")
-        return f"{lo.rstrip('%')}–{hi}"
+        unit = re.search(r"[^\d]*$", hi).group()  # "6.1–7.2 million", "81–93%": the unit once, after the range
+        return f"{lo.removesuffix(unit) if unit else lo}–{hi}"
 
     return "hydrology", fill
 
