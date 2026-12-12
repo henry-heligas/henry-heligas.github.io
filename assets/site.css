@@ -273,6 +273,7 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
 .entry[id] { scroll-margin-top: 16px; }
 .case-fig { margin: 18px 0 6px; max-width: 640px; }
 .case-fig .key { margin-top: 0; }
+.case-fig img { display: block; width: 100%; height: auto; }
 .sw-dot, .sw-ring { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
 .sw-dot, .sw-ring { flex: none; }
 .sw-ring { background: var(--paper); border: 1.5px solid var(--ink); }

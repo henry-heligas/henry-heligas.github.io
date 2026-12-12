@@ -16,17 +16,28 @@ A template carries tokens that this script fills:
   {{fig:<name>}}                    a chart (drawn here in HTML, so its text stays readable at any width)
   {{provenance}}                    where the figures came from: records, engine version, date, revision
 
+The hydrology case reads two runs, cop (Copernicus terrain) and fab (FABDEM). A key names one run
+(fab.set.storm_mm), every run (*.site, one value each) or neither (set.storm_mm: both runs must agree).
+Keys joined by commas give a range, "81–93%"; a/b is a ratio.
+  {{val:set.storm_mm}}  a setting or year as recorded    {{ha:cop.present.coastal_flooded_ha}}  hectares
+  {{pct:...}} a share   {{less:a/b}} {{more:a/b}} how much smaller or larger a is than b   {{times:a/b}}
+  {{csi:*.jrc.critical_success_index}}    {{least:...}} the smallest share    {{about:...}} to the nearest 10%
+  {{spots:noskill}}     the widest distance (m) within which the model finds the flooding spots no more often than chance
+  {{img:<file>}}        a map in the page's folder; the page is not written while one is missing
+
 It stops if a token is left unfilled, if the records are not committed, or if a record fails its checks.
 
-  python3 build/build-cases.py [--impact-study ~/code/impact-sample-buffalo-gap]
+  python3 build/build-cases.py [--impact-study ~/code/impact-sample-buffalo-gap] [--hydroplan-rev REV]
 
 Run from the site root, before build/launch.py (which writes the sitemap).
 """
-import argparse, glob, html, json, math, os, re, subprocess, sys
+import argparse, glob, hashlib, html, itertools, json, math, os, re, subprocess, sys
 from datetime import datetime
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--impact-study", default=os.path.expanduser("~/code/impact-sample-buffalo-gap"))
+ap.add_argument("--hydroplan", default=os.path.expanduser("~/code/climate_hydrology_toolset"))
+ap.add_argument("--hydroplan-rev", default="bbe951fba37d", help="the hydroplan commit that holds docs/mumbai/records")
 args = ap.parse_args()
 
 
@@ -163,11 +174,86 @@ def economic_impact():
     return "economic-impact", fill
 
 
+# ---------------------------------------------------------------- hydrology: hydroplan's Mumbai screening, on two terrains
+def hydrology():
+    repo, base = args.hydroplan, "docs/mumbai/records"
+    rev = git(repo, "rev-parse", "--short", args.hydroplan_rev + "^{commit}").strip()
+    show = lambda p: subprocess.run(["git", "-C", repo, "show", f"{rev}:{base}/{p}"], check=True, capture_output=True).stdout
+    man = json.loads(show("manifest.json"))
+    runs = {"cop": "mumbai_copernicus_080", "fab": "mumbai_fabdem_080"}
+    meta = {r["id"]: r for r in man["runs"]}
+    rec = {}
+    for k, run in runs.items():  # each file must be the one the manifest hashed, in an output format this reads
+        rec[k] = {}
+        for name, digest in meta[run]["files"].items():
+            b = show(f"{run}/{name}")
+            if hashlib.sha256(b).hexdigest() != digest: sys.exit(f"build-cases: {run}/{name} does not match its SHA-256 in the manifest")
+            rec[k][name] = json.loads(b)
+        if rec[k]["summary.json"]["format_version"].split(".")[0] != "1": sys.exit(f"build-cases: {run} has an output format this does not read")
+    made_by = {meta[r]["hydroplan_version"] for r in runs.values()}
+    if len(made_by) != 1: sys.exit(f"build-cases: the runs were not made by one hydroplan: {made_by}")
+    cases = [c["case"] for c in rec["fab"]["summary.json"]["summary"]["cases"]]
+
+    def value(key):
+        if "/" in key:
+            a, b = key.split("/"); return value(a) / value(b)
+        run, _, rest = key.partition(".")
+        if run not in rec:  # a value both runs share: they must agree
+            vs = {value(f"{r}.{key}") for r in rec}
+            if len(vs) != 1: sys.exit(f"build-cases: the two runs differ on {key}: {vs}")
+            return vs.pop()
+        s, (head, _, tail) = rec[run]["summary.json"], rest.partition(".")
+        if head == "set": return next(x["value"] for x in s["context"]["settings"] if x["key"] == tail)
+        if head == "site": return s["summary"]["site_area_ha"]
+        if head == "cell": return s["summary"]["cellsize_m"]
+        if head in cases: return next(c[tail] for c in s["summary"]["cases"] if c["case"] == head)
+        if head == "jrc": return rec[run]["compare/jrc-rp100/metrics.json"]["cases"]["present/existing"][tail]
+        if head == "river": return rec[run]["compare/osm-waterways/metrics.json"]["by_name"][tail]["captured_pct"] / 100
+        raise KeyError(key)
+
+    def noskill():
+        # the widest buffer within which the listed flooding spots fall in the flood no more often than chance, on both runs
+        spots = [r["compare/flood-spots/metrics.json"]["buffers"] for r in rec.values()]
+        ok = list(itertools.takewhile(lambda b: all(s[b]["skill"] <= 0 for s in spots), sorted(spots[0], key=lambda b: float(b[:-1]))))
+        if not ok: sys.exit("build-cases: the model shows skill on the flooding spots; the page says it does not")
+        return ok[-1][:-1]
+
+    def image(name):
+        p = os.path.join("tools", "hydrology", name)
+        if not os.path.exists(p):  # left as a token, so the page is not written
+            print(f"build-cases: missing map {p}", file=sys.stderr); return "{{img:" + name + "}}"
+        b = open(p, "rb").read(24)
+        size = f' width="{int.from_bytes(b[16:20], "big")}" height="{int.from_bytes(b[20:24], "big")}"' if b[:8] == b"\x89PNG\r\n\x1a\n" else ""
+        return f'src="{html.escape(name)}"{size}'
+
+    pct = lambda v: f"{100 * v:.0f}%"
+    fmt = {"val": lambda v: f"{v:g}", "ha": lambda v: f"{v:,.0f}", "pct": pct, "least": pct, "csi": lambda v: f"{v:.2f}",
+           "less": lambda v: pct(1 - v), "more": lambda v: pct(v - 1), "times": lambda v: f"{v:.1f}",
+           "about": lambda v: f"{10 * round(10 * v)}%"}
+    day = {datetime.fromisoformat(meta[r]["run_utc"]).strftime("%-d %B %Y") for r in runs.values()}
+    provenance = (f"Every figure on this page is read from the study’s own records. They are its two runs, one on each terrain, made with "
+                  f"hydroplan {made_by.pop()} on {' and '.join(sorted(day))} (UTC). The records are at revision {rev} of hydroplan’s "
+                  f"repository. Areas are rounded to the hectare and shares to the percent.")
+
+    def fill(tok):
+        kind, _, keys = tok.partition(":")
+        if tok == "provenance": return provenance
+        if tok == "spots:noskill": return noskill()
+        if kind == "img": return image(keys)
+        vs = sorted({value(k.strip().replace("*", r)) for k in keys.split(",") for r in rec})  # "*": every run
+        lo, hi = fmt[kind](vs[0]), fmt[kind](vs[-1])
+        if kind == "least" or lo == hi: return lo
+        if kind == "about": sys.exit(f"build-cases: {keys} differ by more than 'about' allows: {lo}, {hi}")
+        return f"{lo.rstrip('%')}–{hi}"
+
+    return "hydrology", fill
+
+
 def build(slug, fill):
     src = os.path.join("build", "cases", f"{slug}.template.html")
     t = open(src, encoding="utf8").read()
     out = re.sub(r"\{\{([^{}]+)\}\}", lambda m: fill(m.group(1).strip()), t)
-    if "{{" in out or "}}" in out: sys.exit(f"build-cases: {src} has a token left unfilled")
+    if "{{" in out or "}}" in out: sys.exit(f"build-cases: {src} has a token left unfilled: {', '.join(sorted(set(re.findall(r'{{[^{}]+}}', out))))}")
     os.makedirs(os.path.join("tools", slug), exist_ok=True)
     dst = os.path.join("tools", slug, "index.html")
     open(dst, "w", encoding="utf8").write(out)
@@ -175,3 +261,4 @@ def build(slug, fill):
 
 
 build(*economic_impact())
+build(*hydrology())
