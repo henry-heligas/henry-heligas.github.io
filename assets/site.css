@@ -332,6 +332,7 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
 .case-fig th small { font-size: 12px; color: var(--muted); }
 .case-fig th.n, .case-fig td.n { text-align: right; font-variant-numeric: tabular-nums; }
 .case-fig tr.of th { padding-left: 24px; }
+.desc-list { margin: 4px 0 0; padding-left: 20px; list-style: disc; max-width: 640px; color: var(--ink-2); font-size: 15px; line-height: 1.45; }
 .tv { margin: 10px 0 0; font-size: 13px; color: var(--ink-2); }
 .tv summary { cursor: pointer; }
 .tv table { margin-top: 6px; }

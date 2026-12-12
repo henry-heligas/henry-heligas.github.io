@@ -25,7 +25,9 @@ Keys joined by commas give a range, "81–93%"; a/b is a ratio and a - b a diffe
   {{pct:...}} a share   {{less:a/b}} {{more:a/b}} how much smaller or larger a is than b   {{times:a/b}}
   {{csi:*.jrc.critical_success_index}}    {{least:...}} the smallest share    {{about:...}} to the nearest 10%
   Heads: set, site, cell, <case>.<field>, jrc, river, pop.<case>.<map>, emergent.<map>, emergent_ha, dense,
-  dense_km2, tier.<rain tier>, st.<rain uplift %>.<field>, ens.members, ens.<ssp>.<field>[.<p10|median|p90>]
+  dense_km2, tier.<rain tier>, st.<rain uplift %>.<field>, ens.members, ens.<ssp>.<field>[.<p10|median|p90>],
+  haz.<case>.<class> (people in the sea's flooding in that hazard class or worse), hazdepth.<class> (its deepest, m)
+  {{means:H3}}          a hazard class's meaning, in the record's words
   {{fig:cases}}         the four climate cases (Table 1)     {{fig:people}}  people in the flood by case (Fig. 2)
   {{spots:noskill}}     the widest distance (m) within which the model finds the flooding spots no more often than chance
   {{sweep:plateau}}     the lowest swept stage (m) from which every higher stage fits JRC's map within 0.01 of the best
@@ -44,7 +46,7 @@ from datetime import datetime
 ap = argparse.ArgumentParser()
 ap.add_argument("--impact-study", default=os.path.expanduser("~/code/impact-sample-buffalo-gap"))
 ap.add_argument("--hydroplan", default=os.path.expanduser("~/code/climate_hydrology_toolset"))
-ap.add_argument("--hydroplan-rev", default="501dc1ce9d45", help="the hydroplan commit that holds docs/mumbai/records")
+ap.add_argument("--hydroplan-rev", default="2d38278", help="the hydroplan commit that holds docs/mumbai/records")
 ap.add_argument("--library", default=os.path.expanduser("~/code/reference-library"))
 args = ap.parse_args()
 
@@ -214,6 +216,17 @@ def hydrology():
     made_by = {meta[r]["hydroplan_version"] for r in runs.values()}
     if len(made_by) != 1: sys.exit(f"build-cases: the runs were not made by one hydroplan: {made_by}")
     cases = [c["case"] for c in rec["fab"]["summary.json"]["summary"]["cases"]]
+    hz = {}  # the sea's flooding by hazard class (depth only), sorted afterwards from each run's rasters
+    for k, run in runs.items():
+        name = f"hazard_classes/{run}.json"; b = show(name)
+        if hashlib.sha256(b).hexdigest() != man["hazard_classes"]["files"][name]: sys.exit(f"build-cases: {name} does not match its SHA-256")
+        h = json.loads(b); hz[k] = h
+        if not h["run"].endswith("/" + run): sys.exit(f"build-cases: {name} was made from {h['run']}")
+        for c in rec[k]["summary.json"]["summary"]["cases"]:  # the classes must add up to the run's land flooded from the sea
+            land = sum(x["land_ha"] for x in h["hazard_classes"]["results"][f"{c['case']}/existing"])
+            if abs(land - c["coastal_flooded_ha"]) > 0.05: sys.exit(f"build-cases: {name}'s classes do not add up to {c['case']}'s coastal flooding")
+    hz_by = {(h["hydroplan_version"], h["made_utc"][:10]) for h in hz.values()}
+    if len(hz_by) != 1: sys.exit(f"build-cases: the hazard classes were not sorted by one hydroplan: {hz_by}")
 
     def value(key):
         if "/" in key:
@@ -233,6 +246,9 @@ def hydrology():
         if head == "jrc": return rec[run]["compare/jrc-rp100/metrics.json"]["cases"]["present/existing"][tail]
         if head == "river": return rec[run]["compare/osm-waterways/metrics.json"]["by_name"][tail]["captured_pct"] / 100
         pop, ens = s["summary"]["population"], s["summary"]["ensemble"]
+        if head == "haz":  # people where the sea's flood reaches this class or worse (the median of the two maps)
+            case, cls = tail.split("."); return sum(x["people"] for x in hz[run]["hazard_classes"]["results"][f"{case}/existing"] if x["class"] >= cls)
+        if head == "hazdepth": return next(x["max_depth_m"] for x in hz[run]["hazard_classes"]["classes"] if x["class"] == tail)
         if head == "pop":  # residents in a case's flood extent, on one population map
             case, m = tail.split("."); return pop["flooded"][f"{case}/existing"][m]
         if head == "emergent": return pop["climate_emergent"][tail]  # residents flooded in 2100-upper but not today
@@ -281,7 +297,8 @@ def hydrology():
                   f"hydroplan {made_by.pop()} on {' and '.join(sorted(day))} (UTC). The records are at revision {rev} of hydroplan’s "
                   f"repository, with the stage sweep behind the calibration, run on "
                   f"{datetime.fromisoformat(sweep['written_utc']).strftime('%-d %B %Y')}. Areas are rounded to the square kilometre and shares to the percent. Counts of people are rounded to two "
-                  f"significant figures, or to the nearest 10,000 in Fig. 2.")
+                  f"significant figures, or to the nearest 10,000 in Fig. 2. The sea’s flooding was sorted by depth from those runs’ maps with "
+                  f"hydroplan {next(iter(hz_by))[0]} on {datetime.fromisoformat(next(iter(hz_by))[1]).strftime('%-d %B %Y')}.")
 
     heads = [("present", "Today"), ("2050-central", "2050, central"), ("2100-upper", "2100, upper"), ("high-end", "High end")]
     if [c for c, _ in heads] != cases: sys.exit(f"build-cases: the runs' cases are not the four this page describes: {cases}")
@@ -354,6 +371,10 @@ def hydrology():
         if kind == "img": return image(keys)
         if kind == "src": return source(keys)
         if kind == "fig": return {"cases": cases_table, "people": people_chart}[keys]()
+        if kind == "means":  # a hazard class's meaning, as both records word it
+            ms = {next(x["meaning"] for x in h["hazard_classes"]["classes"] if x["class"] == keys) for h in hz.values()}
+            if len(ms) != 1: sys.exit(f"build-cases: the records word {keys} differently: {ms}")
+            return html.escape(ms.pop())
         vs = sorted({value(k.strip().replace("*", r)) for k in keys.split(",") for r in rec})  # "*": every run
         lo, hi = fmt[kind](vs[0]), fmt[kind](vs[-1])
         if kind == "least" or lo == hi: return lo
