@@ -93,6 +93,11 @@
             <p class="ctx"><span><a class="self" href="#depth">How deep</a></span></p>
             <div><h2>How deep the water stands</h2>
             <p class="desc">For flooding from the sea the study can say how deep: depth is the sea’s level less the height of the ground. Today {{people:*.haz.present.H3}} people live where the sea’s {{val:set.return_period_yr}}-year flood would stand more than {{val:hazdepth.H2}} m deep. That is class H3 or worse in <a href="{{src:S2186}}" type="application/pdf">Australia’s guideline on flood hazard (PDF)</a>: water at least {{means:H3}}. By {{val:2100-upper.year}} in the upper case it is {{people:*.haz.2100-upper.H3}}. The range spans the two terrain models. Both counts are floors, because the study doesn’t model how fast the water moves.</p>
+            <figure class="case-fig" id="fig-depth">
+              <div class="key"><span><i class="sw-sq now"></i>Today</span><span><i class="sw-sq later"></i>{{val:2100-upper.year}}, upper case</span></div>
+{{fig:depth}}
+              <figcaption><span><b>Fig. 3.</b> People living where the sea’s {{val:set.return_period_yr}}-year flood would stand at each depth, today and by {{val:2100-upper.year}} in the upper case. The classes are Australia’s, and class H3 or worse starts at the line. Counted on the Copernicus terrain, as the median of the two population maps. On FABDEM the counts are higher: {{people:fab.haz.present.H3}} at H3 or worse today and {{people:fab.haz.2100-upper.H3}} by {{val:2100-upper.year}}. The two terrains disagree most on how far the sea reaches. The counts are a floor: the study doesn’t model how fast the water moves, and fast water would raise a place’s class.</span></figcaption>
+            </figure>
             <p class="desc">For the rivers and rain the study shows where water reaches, not how deep. Its river depths don’t agree with the JRC map on which places are deep. Mumbai’s nallahs are narrower than the terrain’s {{val:cell}} m cells, so the terrain can’t see their channels. Saying how deep would take three things:</p>
             <ul class="desc-list">
               <li>terrain fine enough to show the nallahs</li>
@@ -107,7 +112,7 @@
             <p class="desc">Heavier rain adds more of the people than the higher sea does. A stress test in the study raises the rain alone and leaves the sea as it is now. At {{val:st.40.rain_uplift_pct}}% more rain, close to the upper case’s {{pc:2100-upper.precip_change_pct}}, the flood already gains {{pct:*.st.40.flooded_land_ha - *.present.flooded_land_ha/*.2100-upper.flooded_land_ha - *.present.flooded_land_ha}} of the land it gains by {{val:2100-upper.year}}. It also gains {{pct:*.st.40.people_flooded - *.present.people_flooded/*.2100-upper.people_flooded - *.present.people_flooded}} of the people. The land it reaches by {{val:2100-upper.year}} but not today covers {{km2:*.emergent_ha}} km², and {{people:*.emergent.ghs_pop_2020, *.emergent.hrsl}} people live there.</p>
             <figure class="case-fig" id="fig-future">
               <img {{img:map-2100-upper.png}} alt="Map of Greater Mumbai and the land across its harbour, showing where the {{val:set.return_period_yr}}-year flood comes from in {{val:2100-upper.year}} in the upper climate case: the sea, the rivers, both or rain alone." loading="lazy">
-              <figcaption><span><b>Fig. 3.</b> The same in {{val:2100-upper.year}}, in the upper climate case, with {{val:2100-upper.sea_level_rise_m}} m of sea-level rise. Drawn on the Copernicus terrain. As in Fig. 1, the land across the harbour at bottom right lies outside Greater Mumbai but inside the area studied. Much of the land flooded from both the sea and the rivers is there, and the page’s figures include it. Credits on the map: hydroplan’s run on the Copernicus terrain, WorldCover, SoilGrids and OpenStreetMap.</span></figcaption>
+              <figcaption><span><b>Fig. 4.</b> The same in {{val:2100-upper.year}}, in the upper climate case, with {{val:2100-upper.sea_level_rise_m}} m of sea-level rise. Drawn on the Copernicus terrain. As in Fig. 1, the land across the harbour at bottom right lies outside Greater Mumbai but inside the area studied. Much of the land flooded from both the sea and the rivers is there, and the page’s figures include it. Credits on the map: hydroplan’s run on the Copernicus terrain, WorldCover, SoilGrids and OpenStreetMap.</span></figcaption>
             </figure>
             <figure class="case-fig cmp" id="fig-creeks">
               <input class="cmp-range" type="range" min="0" max="100" value="50" step="1" aria-label="Divider between the map of today, on the left, and the map of {{val:2100-upper.year}} in the upper case, on the right" hidden>
@@ -127,7 +132,7 @@
                 <li><i class="ln ln-model"></i>Streams and drains, as the model traces them</li>
                 <li><i class="ln ln-street"></i>Streets, as mapped; lanes and footpaths not drawn</li>
               </ul>
-              <figcaption><span><b>Fig. 4.</b> A closer look at the creeks of north-west Mumbai, today and in {{val:2100-upper.year}} in the upper climate case. <span class="cmp-how">Drag the divider, or use the arrow keys, to compare.</span> Along the creeks, much land that floods only from the rivers today also floods from the sea by {{val:2100-upper.year}}. Map: hydroplan’s run on the Copernicus terrain, with WorldCover and SoilGrids. Rivers, drains, streets, sea and lakes © OpenStreetMap contributors (ODbL).</span></figcaption>
+              <figcaption><span><b>Fig. 5.</b> A closer look at the creeks of north-west Mumbai, today and in {{val:2100-upper.year}} in the upper climate case. <span class="cmp-how">Drag the divider, or use the arrow keys, to compare.</span> Along the creeks, much land that floods only from the rivers today also floods from the sea by {{val:2100-upper.year}}. Map: hydroplan’s run on the Copernicus terrain, with WorldCover and SoilGrids. Rivers, drains, streets, sea and lakes © OpenStreetMap contributors (ODbL).</span></figcaption>
             </figure></div>
           </li>
           <li class="entry" id="people">
@@ -163,7 +168,7 @@
   </footer>
 </div>
 <script>
-// Fig. 4: drag the divider with a mouse or a finger, or move it with the arrow keys (the range input).
+// Fig. 5: drag the divider with a mouse or a finger, or move it with the arrow keys (the range input).
 // Without this script the two maps show one after the other.
 document.querySelectorAll(".cmp").forEach(function (c) {
   var r = c.querySelector(".cmp-range"), f = c.querySelector(".cmp-frame");

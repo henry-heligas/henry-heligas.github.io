@@ -29,6 +29,7 @@ Keys joined by commas give a range, "81–93%"; a/b is a ratio and a - b a diffe
   haz.<case>.<class> (people in the sea's flooding in that hazard class or worse), hazdepth.<class> (its deepest, m)
   {{means:H3}}          a hazard class's meaning, in the record's words
   {{fig:cases}}         the four climate cases (Table 1)     {{fig:people}}  people in the flood by case (Fig. 2)
+  {{fig:depth}}         people by depth of the sea's flooding, today and in 2100 (Fig. 3)
   {{spots:noskill}}     the widest distance (m) within which the model finds the flooding spots no more often than chance
   {{sweep:plateau}}     the lowest swept stage (m) from which every higher stage fits JRC's map within 0.01 of the best
   {{img:<file>}}        a map in the page's folder; the page is not written while one is missing
@@ -363,6 +364,56 @@ def hydrology():
         out.append("</tbody></table></div></details>")
         return "\n".join(out)
 
+    # the six AIDR classes as the record words them, and the short meaning each row of Fig. 3 carries
+    short = {"H1": ("generally safe for vehicles, people and buildings", "generally safe"),
+             "H2": ("unsafe for small vehicles", "unsafe for small vehicles"),
+             "H3": ("unsafe for vehicles, children and the elderly", "unsafe for vehicles, children and the elderly"),
+             "H4": ("unsafe for vehicles and people", "unsafe for vehicles and people"),
+             "H5": ("unsafe for vehicles and people; all building types vulnerable to structural damage, some less robust "
+                    "building types vulnerable to failure", "buildings may be damaged"),
+             "H6": ("unsafe for vehicles and people; all building types considered vulnerable to failure", "buildings may fail")}
+
+    def depth_chart():
+        # Fig. 3: residents where the sea's 100-year flood stands at each depth (AIDR class, depth only), today and in
+        # 2100-upper, deepest at the bottom. Copernicus run only: FABDEM's figures appear only as text. Two steps of the
+        # maps' sea blue (--sea-now recedes, --sea-later is full), checked with the dataviz palette validator in both
+        # colour schemes; labels in the text inks.
+        h = hz["cop"]["hazard_classes"]; cls = h["classes"]
+        if [c["class"] for c in cls] != list(short) or any(c["meaning"] != short[c["class"]][0] for c in cls):
+            sys.exit("build-cases: the hazard classes are not the six Fig. 3 describes")
+        res = {case: {x["class"]: x for x in h["results"][f"{case}/existing"]} for case in ("present", "2100-upper")}
+        step = 5000; hi = math.ceil(max(x["people"] for r in res.values() for x in r.values()) / step) * step; ticks = hi // step
+        w = lambda v: f"{100 * v / hi:.2f}%"
+        span = lambda x: f"{people(x['people_low'])} to {people(x['people_high'])}"
+        when = [("present", "now", "Today", "today"), ("2100-upper", "later", f"{case_year('2100-upper')}, upper case", case_year("2100-upper"))]
+        out, table, top = [f'<ol class="rc depth" style="--ticks: {ticks}">'], [], 0
+        for i, c in enumerate(cls):
+            d = c["max_depth_m"]
+            band = f"Up to {d:g} m" if top == 0 else f"{top:g}–{d:g} m" if d is not None else f"Over {top:g} m"
+            top = d
+            if c["class"] == "H3": out.append('  <li class="rc-cut">Class H3 or worse</li>')
+            now, later = (res[case][c["class"]] for case, *_ in when)
+            say = f"Today, {people(now['people'])} people. In {when[1][3]} in the upper case, {people(later['people'])}."  # ranges: tooltips, table
+            lanes = "".join(f'<span class="lane" title="{html.escape(f"{band}, {name.lower() if k == 'now' else name}: {people(x[c["class"]]["people"])} people ({span(x[c["class"]])} across the two population maps)")}">'
+                            f'<span class="rc-bar {k}" style="width:{w(x[c["class"]]["people"])}"></span>'
+                            + (f'<span class="rc-tag" style="left:{w(x[c["class"]]["people"])}">{tag}</span>' if i == 0 else "") + "</span>"
+                            for case, k, name, tag in when for x in [res[case]])
+            out.append(f'  <li class="rc-row"><span class="rc-lab">{band} <small>{short[c["class"]][1]}</small><span class="vh">. {say}</span></span>'
+                       f'<span class="rc-track" aria-hidden="true">{lanes}</span></li>')
+            table.append(f'<tr><th scope="row">{band} <small>{c["class"]}, {short[c["class"]][1]}</small></th>'
+                         + "".join(f'<td class="n">{people(res[case][c["class"]]["people"])}</td><td class="n">{span(res[case][c["class"]]).replace(" to ", "–")}</td>' for case, *_ in when) + "</tr>")
+        out.append("</ol>")
+        out.append('<div class="rc-axis depth" aria-hidden="true">' + "".join(f'<span style="left:{100 * i / ticks:.2f}%">{i * step / 1000:g}</span>' for i in range(ticks + 1)) + "</div>")
+        out.append('<p class="rc-axis-t depth">Thousands of people, on the Copernicus terrain</p>')
+        out.append('<details class="tv"><summary>The chart as a table</summary><div class="scroll"><table>'
+                   '<thead><tr><th scope="col">Depth of the sea’s flood</th><th scope="col" class="n">Today</th><th scope="col" class="n">Across the two maps</th>'
+                   f'<th scope="col" class="n">{when[1][2]}</th><th scope="col" class="n">Across the two maps</th></tr></thead><tbody>')
+        out += table
+        out.append("</tbody></table></div></details>")
+        return "\n".join(out)
+
+    case_year = lambda case: f"{value(f'{case}.year'):g}"
+
     def fill(tok):
         kind, _, keys = tok.partition(":")
         if tok == "provenance": return provenance
@@ -370,7 +421,7 @@ def hydrology():
         if tok == "sweep:plateau": return plateau()
         if kind == "img": return image(keys)
         if kind == "src": return source(keys)
-        if kind == "fig": return {"cases": cases_table, "people": people_chart}[keys]()
+        if kind == "fig": return {"cases": cases_table, "people": people_chart, "depth": depth_chart}[keys]()
         if kind == "means":  # a hazard class's meaning, as both records word it
             ms = {next(x["meaning"] for x in h["hazard_classes"]["classes"] if x["class"] == keys) for h in hz.values()}
             if len(ms) != 1: sys.exit(f"build-cases: the records word {keys} differently: {ms}")
