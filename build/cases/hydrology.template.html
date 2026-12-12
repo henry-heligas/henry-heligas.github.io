@@ -39,7 +39,7 @@
       <section id="case" aria-labelledby="case-h">
         <h1 class="head" id="case-h">Hydrology screening <small>Case</small></h1>
         <p class="lead">It works out drainage, runoff and flood hazard from terrain, land cover and soils, under several climate cases. Below is one real run, on Mumbai and on public data.</p>
-        <p class="case-note"><b>A screening, not a flood study or design.</b> It shows where a {{val:set.return_period_yr}}-year flood could reach in Greater Mumbai on two terrain models. Its results are not measured against observed floods: no observed flood map exists to measure them against. No agency has reviewed, endorsed or adopted it. An artificial intelligence agent (Claude Code) derived its inputs, ran the tool and drafted this page. Do not use it to make decisions. See <a href="../../notes/">About this site</a>.</p>
+        <p class="case-note"><b>A screening, not a flood study or design.</b> It shows where a {{val:set.return_period_yr}}-year flood could reach in and around Greater Mumbai on two terrain models. Its results are not measured against observed floods: no observed flood map exists to measure them against. No agency has reviewed, endorsed or adopted it. An artificial intelligence agent (Claude Code) derived its inputs, ran the tool and drafted this page. Do not use it to make decisions. See <a href="../../notes/">About this site</a>.</p>
         <ul class="case-sum" aria-label="In short">
           <li><b>About {{about:*.present.flooded_land_ha/*.site}}</b> of the area studied floods in today’s {{val:set.return_period_yr}}-year event, on either terrain.</li>
           <li><b>{{times:*.2100-upper.coastal_flooded_ha/*.present.coastal_flooded_ha}} times</b> as much land floods from the sea by {{val:2100-upper.year}} in the upper climate case. River flooding grows {{more:*.2100-upper.riverine_flooded_ha/*.present.riverine_flooded_ha}}.</li>
@@ -49,7 +49,7 @@
           <li class="entry" id="city">
             <p class="ctx"><span><a class="self" href="#city">The city</a></span></p>
             <div><h2>Low, flat and tidal</h2>
-            <p class="desc">Greater Mumbai is a set of former islands joined by land reclamation: low, flat and densely built, with forested hills to the north. Monsoon rain drains through short rivers and many open drains (nallahs) to tidal creeks. The tides are large, so high tide often blocks the outfalls just when rain is heaviest. On 26 July 2005 Santacruz recorded a day of extreme rain, and the floods killed many people in the city.</p></div>
+            <p class="desc">Greater Mumbai is a set of former islands joined by land reclamation: low, flat and densely built, with forested hills to the north. Monsoon rain drains through <a href="{{src:S2951}}">four short rivers</a> and many open drains (nallahs) to tidal creeks. The tides are large, so high tide often blocks the outfalls just when rain is heaviest. On 26 July 2005 Santacruz recorded <a href="{{src:S2143}}" type="application/pdf">944 mm of rain in a day</a>, and the floods <a href="{{src:S2949}}">killed about 1,094 people</a> in Maharashtra, including Mumbai.</p></div>
           </li>
           <li class="entry" id="inputs">
             <p class="ctx"><span><a class="self" href="#inputs">What went in</a></span></p>
@@ -60,7 +60,7 @@
           <li class="entry" id="fit">
             <p class="ctx"><span><a class="self" href="#fit">How well it fits</a></span></p>
             <div><h2>A loose calibration</h2>
-            <p class="desc">Agreement with JRC’s global map is {{csi:*.jrc.critical_success_index}} on the critical success index. That index is the share of land flooded on either map that both flood. But that map is itself a coarse model. The fit also barely changes above a {{val:fab.set.flood_stage_m}} m flood height, so the calibration is loose.</p>
+            <p class="desc">Agreement with JRC’s global map is {{csi:*.jrc.critical_success_index}} on the critical success index. That index is the share of land flooded on either map that both flood. But that map is itself a coarse model. The fit also barely changes above a {{sweep:plateau}} m flood height, so the calibration is loose.</p>
             <p class="desc">The model’s channels follow the Mithi, Dahisar and Oshiwara rivers along {{pct:*.river.Mithi River, *.river.Dahisar River, *.river.Oshiwara River}} of their length. Within {{spots:noskill}} m, the model finds the listed flooding spots no more often than chance would. But the list’s locations turned out to lie far from the places it names.</p></div>
           </li>
           <li class="entry" id="today">
@@ -69,8 +69,8 @@
             <p class="desc">About {{about:*.present.flooded_land_ha/*.site}} of the area studied floods in the {{val:set.return_period_yr}}-year event, on either terrain. Mumbai is an estuary, so the sea and the rivers flood much of the same land. Of the land the sea floods, {{least:*.present.coastal_and_riverine_ha/*.present.coastal_flooded_ha, *.2050-central.coastal_and_riverine_ha/*.2050-central.coastal_flooded_ha, *.2100-upper.coastal_and_riverine_ha/*.2100-upper.coastal_flooded_ha, *.high-end.coastal_and_riverine_ha/*.high-end.coastal_flooded_ha}} or more also floods from the rivers, so the two can’t be added.</p>
             <p class="desc">The terrain decides how far the sea reaches. On Copernicus the sea floods {{less:cop.present.coastal_flooded_ha/fab.present.coastal_flooded_ha}} less land today than on FABDEM ({{ha:cop.present.coastal_flooded_ha}} against {{ha:fab.present.coastal_flooded_ha}} ha). Flooding in all differs by only {{less:cop.present.flooded_land_ha/fab.present.flooded_land_ha}}. No observed flood map exists to say which terrain is right, so the coastal figures are a range.</p>
             <figure class="case-fig" id="fig-today">
-              <img {{img:map-today.png}} alt="Map of Greater Mumbai showing where today’s {{val:set.return_period_yr}}-year flood comes from: the sea, the rivers, both or rain alone." loading="lazy">
-              <figcaption><span><b>Fig. 1.</b> Where today’s {{val:set.return_period_yr}}-year flood comes from: the sea, the rivers, both or rain ponding alone. Drawn on the Copernicus terrain, which keeps buildings and trees. FABDEM’s results appear only in the text.</span></figcaption>
+              <img {{img:map-today.png}} alt="Map of Greater Mumbai and the land across its harbour, showing where today’s {{val:set.return_period_yr}}-year flood comes from: the sea, the rivers, both or rain alone." loading="lazy">
+              <figcaption><span><b>Fig. 1.</b> Where today’s {{val:set.return_period_yr}}-year flood comes from: the sea, the rivers, both or rain ponding alone. Drawn on the Copernicus terrain, which keeps buildings and trees. FABDEM’s results appear only in the text. At bottom right the area studied takes in land across the harbour, outside Greater Mumbai. Much of the land flooded from both the sea and the rivers lies there, and the figures on this page include it. Credits on the map: hydroplan’s run on the Copernicus terrain, WorldCover, SoilGrids and OpenStreetMap.</span></figcaption>
             </figure></div>
           </li>
           <li class="entry" id="future">
@@ -78,8 +78,12 @@
             <div><h2>The sea reaches further</h2>
             <p class="desc">By {{val:2100-upper.year}} in the upper climate case, coastal flooding roughly doubles: {{times:cop.2100-upper.coastal_flooded_ha/cop.present.coastal_flooded_ha}} times on Copernicus and {{times:fab.2100-upper.coastal_flooded_ha/fab.present.coastal_flooded_ha}} times on FABDEM. River flooding grows {{more:*.2100-upper.riverine_flooded_ha/*.present.riverine_flooded_ha}}.</p>
             <figure class="case-fig" id="fig-future">
-              <img {{img:map-2100-upper.png}} alt="Map of Greater Mumbai showing where the {{val:set.return_period_yr}}-year flood comes from in {{val:2100-upper.year}} in the upper climate case: the sea, the rivers, both or rain alone." loading="lazy">
-              <figcaption><span><b>Fig. 2.</b> The same in {{val:2100-upper.year}}, in the upper climate case, with {{val:2100-upper.sea_level_rise_m}} m of sea-level rise. Drawn on the Copernicus terrain.</span></figcaption>
+              <img {{img:map-2100-upper.png}} alt="Map of Greater Mumbai and the land across its harbour, showing where the {{val:set.return_period_yr}}-year flood comes from in {{val:2100-upper.year}} in the upper climate case: the sea, the rivers, both or rain alone." loading="lazy">
+              <figcaption><span><b>Fig. 2.</b> The same in {{val:2100-upper.year}}, in the upper climate case, with {{val:2100-upper.sea_level_rise_m}} m of sea-level rise. Drawn on the Copernicus terrain. As in Fig. 1, the land across the harbour at bottom right lies outside Greater Mumbai but inside the area studied. Much of the land flooded from both the sea and the rivers is there, and the page’s figures include it. Credits on the map: hydroplan’s run on the Copernicus terrain, WorldCover, SoilGrids and OpenStreetMap.</span></figcaption>
+            </figure>
+            <figure class="case-fig" id="fig-creeks">
+              <img {{img:map-creeks.png}} alt="Two maps of the creeks in north-west Mumbai, today and in {{val:2100-upper.year}} in the upper climate case, showing where the flood comes from: the sea, the rivers, both or rain alone." loading="lazy">
+              <figcaption><span><b>Fig. 3.</b> A closer look at the north-west creeks: today on the left, and in {{val:2100-upper.year}} in the upper climate case on the right. Drawn on the Copernicus terrain. Credits on the map: hydroplan’s run on the Copernicus terrain, WorldCover, SoilGrids and OpenStreetMap.</span></figcaption>
             </figure></div>
           </li>
           <li class="entry" id="limits">
@@ -91,7 +95,8 @@
             <p class="ctx"><span><a class="self" href="#sources">Sources</a></span></p>
             <div><h2>Where the figures come from</h2>
             <p class="desc">{{provenance}} The tool’s code is not public yet.</p>
-            <p class="desc">Terrain: the Copernicus surface model and FABDEM V1-2 from the University of Bristol (Creative Commons Attribution-NonCommercial-ShareAlike 4.0). FABDEM’s figures appear here only as text. River floods: the Joint Research Centre’s global maps of flood hazard (Baugh and others, 2024; Creative Commons Attribution 4.0). Rain: India Meteorological Department records at Colaba and Santacruz, as published in Current Science (2014). Sea: the highest level recorded at Apollo Bandar, from a report by India’s National Institute of Oceanography. Land cover: the European Space Agency’s WorldCover (Creative Commons Attribution 4.0). Soils: SoilGrids from World Soil Information (ISRIC), under the same licence. Rivers and drains © OpenStreetMap contributors (ODbL). Flooding spots: the Rasta-Radar project’s list.</p>
+            <p class="desc">Terrain: the Copernicus surface model and FABDEM V1-2 from the University of Bristol (Creative Commons Attribution-NonCommercial-ShareAlike 4.0). FABDEM’s figures appear here only as text. River floods: the Joint Research Centre’s global maps of flood hazard (Baugh and others, 2024; Creative Commons Attribution 4.0). Rain: India Meteorological Department records at Colaba and Santacruz, as published by <a href="{{src:S2143}}">Jagtap in Current Science (2014, PDF)</a>. The same paper gives the rain of 26 July 2005. Sea: the highest level recorded at Apollo Bandar, from a report by India’s National Institute of Oceanography. Land cover: the European Space Agency’s WorldCover (Creative Commons Attribution 4.0). Soils: SoilGrids from World Soil Information (ISRIC), under the same licence. Flooding spots: the Rasta-Radar project’s list.</p>
+            <p class="desc">The river and drain lines, in the model and on the maps, come from OpenStreetMap: © OpenStreetMap contributors (ODbL). The city’s four rivers: <a href="{{src:S2951}}">India Together</a>. The deaths in 2005: <a href="{{src:S2949}}">Wikipedia’s account of the Maharashtra floods</a>.</p>
             <p class="desc notices">Terrain produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved. Land cover © ESA WorldCover project 2021 / Contains modified Copernicus Sentinel data (2021) processed by ESA WorldCover consortium.</p></div>
           </li>
         </ol>

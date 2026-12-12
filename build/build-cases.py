@@ -23,7 +23,9 @@ Keys joined by commas give a range, "81–93%"; a/b is a ratio.
   {{pct:...}} a share   {{less:a/b}} {{more:a/b}} how much smaller or larger a is than b   {{times:a/b}}
   {{csi:*.jrc.critical_success_index}}    {{least:...}} the smallest share    {{about:...}} to the nearest 10%
   {{spots:noskill}}     the widest distance (m) within which the model finds the flooding spots no more often than chance
+  {{sweep:plateau}}     the lowest swept stage (m) from which every higher stage fits JRC's map within 0.01 of the best
   {{img:<file>}}        a map in the page's folder; the page is not written while one is missing
+  {{src:S2143}}         the address of a source in the reference library's committed register (a background fact's link)
 
 It stops if a token is left unfilled, if the records are not committed, or if a record fails its checks.
 
@@ -37,12 +39,22 @@ from datetime import datetime
 ap = argparse.ArgumentParser()
 ap.add_argument("--impact-study", default=os.path.expanduser("~/code/impact-sample-buffalo-gap"))
 ap.add_argument("--hydroplan", default=os.path.expanduser("~/code/climate_hydrology_toolset"))
-ap.add_argument("--hydroplan-rev", default="bbe951fba37d", help="the hydroplan commit that holds docs/mumbai/records")
+ap.add_argument("--hydroplan-rev", default="501dc1ce9d45", help="the hydroplan commit that holds docs/mumbai/records")
+ap.add_argument("--library", default=os.path.expanduser("~/code/reference-library"))
 args = ap.parse_args()
 
 
 def git(repo, *a):
     return subprocess.run(["git", "-C", repo, *a], check=True, capture_output=True, text=True).stdout
+
+
+def source(sid, register={}):
+    """The address of a source the reference library fetched and registered, read from its last commit."""
+    if not register:
+        register.update((r["id"], r) for r in map(json.loads, git(args.library, "show", "HEAD:sources/register.jsonl").splitlines()))
+    r = register.get(sid)
+    if not r or r["outcome"] != "ok": sys.exit(f"build-cases: {sid} is not a readable source in the library's committed register")
+    return html.escape(r["final_url"] or r["url"])
 
 
 def sig2(v):
@@ -190,6 +202,10 @@ def hydrology():
             if hashlib.sha256(b).hexdigest() != digest: sys.exit(f"build-cases: {run}/{name} does not match its SHA-256 in the manifest")
             rec[k][name] = json.loads(b)
         if rec[k]["summary.json"]["format_version"].split(".")[0] != "1": sys.exit(f"build-cases: {run} has an output format this does not read")
+    sweep = man["sweeps"][0]  # the stage sweep behind the calibration
+    b = show(f"{sweep['id']}/calibration.json")
+    if hashlib.sha256(b).hexdigest() != sweep["files"]["calibration.json"]: sys.exit(f"build-cases: {sweep['id']} does not match its SHA-256")
+    cal = json.loads(b)
     made_by = {meta[r]["hydroplan_version"] for r in runs.values()}
     if len(made_by) != 1: sys.exit(f"build-cases: the runs were not made by one hydroplan: {made_by}")
     cases = [c["case"] for c in rec["fab"]["summary.json"]["summary"]["cases"]]
@@ -218,6 +234,12 @@ def hydrology():
         if not ok: sys.exit("build-cases: the model shows skill on the flooding spots; the page says it does not")
         return ok[-1][:-1]
 
+    def plateau():
+        # the lowest stage from which every higher one scores within 0.01 of the sweep's best against JRC
+        csi = [(s["value"], s["jrc100"]["critical_success_index"]) for s in sorted(cal["sweep"], key=lambda s: s["value"])]
+        best = max(c for _, c in csi)
+        return f"{next(v for i, (v, _) in enumerate(csi) if all(round(best - c, 3) <= 0.01 for _, c in csi[i:])):g}"
+
     def image(name):
         p = os.path.join("tools", "hydrology", name)
         if not os.path.exists(p):  # left as a token, so the page is not written
@@ -233,13 +255,16 @@ def hydrology():
     day = {datetime.fromisoformat(meta[r]["run_utc"]).strftime("%-d %B %Y") for r in runs.values()}
     provenance = (f"Every figure on this page is read from the study’s own records. They are its two runs, one on each terrain, made with "
                   f"hydroplan {made_by.pop()} on {' and '.join(sorted(day))} (UTC). The records are at revision {rev} of hydroplan’s "
-                  f"repository. Areas are rounded to the hectare and shares to the percent.")
+                  f"repository, with the stage sweep behind the calibration, run on "
+                  f"{datetime.fromisoformat(sweep['written_utc']).strftime('%-d %B %Y')}. Areas are rounded to the hectare and shares to the percent.")
 
     def fill(tok):
         kind, _, keys = tok.partition(":")
         if tok == "provenance": return provenance
         if tok == "spots:noskill": return noskill()
+        if tok == "sweep:plateau": return plateau()
         if kind == "img": return image(keys)
+        if kind == "src": return source(keys)
         vs = sorted({value(k.strip().replace("*", r)) for k in keys.split(",") for r in rec})  # "*": every run
         lo, hi = fmt[kind](vs[0]), fmt[kind](vs[-1])
         if kind == "least" or lo == hi: return lo
