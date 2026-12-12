@@ -357,7 +357,7 @@ mark.todo { background: #ffe9a8; color: #121211; padding: 0 3px; font-size: 0.92
 .case-fig .map-key { margin-top: 10px; list-style: none; }
 .map-key li { display: inline-flex; align-items: center; gap: 7px; }
 .lg { flex: none; width: 12px; height: 12px; }
-.lg-ground { background: #f1f1ee; border: 1px solid var(--rule); }
-.lg-river { background: #6da7ec; } .lg-sea { background: #184f95; } .lg-rain { background: #e8a33d; } .lg-both { background: #c2407a; }
-.ln { flex: none; width: 18px; height: 0; border-top: 1px solid #4a7fa5; }
-.ln-model { border-top: 2px solid #6da7ec; }
+.lg-ground { background: #232326; border: 1px solid var(--rule); } .lg-water { background: #2f3943; }
+.lg-river { background: #5171bb; } .lg-sea { background: #42acd2; } .lg-rain { background: #d18e35; } .lg-both { background: #d24572; }
+.ln { flex: none; width: 18px; height: 0; border-top: 1px solid #699fca; }
+.ln-model { border-top: 2px solid #5171bb; } .ln-street { border-top: 1px solid #97979b; }
