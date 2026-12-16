@@ -178,8 +178,7 @@ figcaption .src { display: block; margin-top: 4px; }
 .ground .gu { fill: var(--g-urban); fill-rule: evenodd; }
 .ground .gg { fill: var(--g-green); fill-rule: evenodd; }
 .ground .gr { fill: none; stroke: var(--g-river); stroke-width: .75; vector-effect: non-scaling-stroke; }
-#art .g { fill: none; stroke: var(--built-line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .75; }
-#art .lake { fill: none; stroke: var(--water); stroke-width: 1; vector-effect: non-scaling-stroke; }
+#art .g { fill: none; stroke: var(--built-line); stroke-width: .6; vector-effect: non-scaling-stroke; opacity: .45; }
 .art figcaption { text-align: right; }
 .landing .foot { margin-top: 36px; }
 /* ---- section pages ---- */
