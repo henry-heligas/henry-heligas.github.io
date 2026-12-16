@@ -45,7 +45,7 @@
     </div>
     <figure class="art" id="artfig">
       <svg id="art" role="img" aria-label="Line drawing of Chicago as a grid of hexagons, with Lake Michigan to the east."></svg>
-      <figcaption>Chicago as a hexagonal grid: one street on every edge, each about half a mile. From the Student Shuffle board (2023).</figcaption>
+      <figcaption>Chicago as a hexagonal grid: one street on every edge, each about half a mile. From the Student Shuffle board (2023); ground from the US Census Bureau and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (Open Database License).</figcaption>
     </figure>
   </main>
 
@@ -57,12 +57,17 @@
   </footer>
 </div>
 <script src="catchment/city.js"></script>
+<script src="assets/ground.js"></script>
 <script>
 // The cover drawing: the Student Shuffle's street grid for Chicago, as plain line work.
 (function () {
   const C = window.CATCHMENT_CITY, svg = document.querySelector('#art');
   if (!C || !svg) { const f = document.querySelector('#artfig'); if (f) f.hidden = true; return; }
   const V = C.verts, pad = 10;
+  // under it, the near-invisible ground of the city-connectivity paper's Figure 1 (assets/ground.js)
+  const G = window.CHICAGO_GROUND, ground = (x, y, w, h, clip) => G ? `<g class="ground" clip-path="url(#${clip})">` +
+    `<rect class="gw" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="gl" d="${G.land}"/><path class="gu" d="${G.urban}"/>` +
+    `<path class="gg" d="${G.green}"/><path class="gi" d="${G.inland}"/><path class="gr" d="${G.rivers}"/></g>` : '';
   const d = C.segs.map(([a, b]) => `M${V[a][0]} ${V[a][1]}L${V[b][0]} ${V[b][1]}`).join('');
   // the lake as evenly spaced horizontal lines, clipped to its outline
   let lines = '';
@@ -70,6 +75,7 @@
   svg.setAttribute('viewBox', `${-pad} ${-pad} ${C.w + 2 * pad} ${C.h + 2 * pad}`);
   svg.innerHTML = `<defs><clipPath id="lk">${C.lake.map((r) => `<path d="M${r.join('L')}Z"/>`).join('')}</clipPath>` +
     `<clipPath id="fr"><rect x="${-pad}" y="${-pad}" width="${C.w + 2 * pad}" height="${C.h + 2 * pad}"/></clipPath></defs>` +
+    ground(-pad, -pad, C.w + 2 * pad, C.h + 2 * pad, 'fr') +
     `<g clip-path="url(#fr)"><path class="lake" clip-path="url(#lk)" d="${lines}"/></g><path class="g" d="${d}"/>`;
 })();
 </script>

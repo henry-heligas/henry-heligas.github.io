@@ -12,6 +12,7 @@
   --mark: #d4401b; --mark-soft: rgba(212, 64, 27, 0.12);
   --viz: #5171bb; --sea-now: #33a0c5; --sea-later: #007094;
   --k1: #d3b140; --k2: #c69908; --k3: #b38305; --k4: #a06e01; --k5: #8c5a01; --k6: #774700; --k7: #633600;
+  --g-water: #f2f5f7; --g-urban: #fafaf8; --g-green: #f4f7f2; --g-river: #e7ecf0;
   --display: "Oswald", "Arial Narrow", sans-serif;
   --text: "Libre Franklin", "Franklin Gothic Book", "Helvetica Neue", Arial, sans-serif;
 }
@@ -22,6 +23,7 @@
     --mark: #ff6a3d; --mark-soft: rgba(255, 106, 61, 0.16);
     --viz: #5171bb; --sea-now: #007899; --sea-later: #42acd2;
     --k1: #854a01; --k2: #9c5f02; --k3: #b37400; --k4: #c98b01; --k5: #dea20b; --k6: #f1bc1c; --k7: #fad86a;
+    --g-water: #17191b; --g-urban: #151514; --g-green: #171915; --g-river: #1c2023;
     color-scheme: dark;
   }
 }
@@ -31,6 +33,7 @@
   --mark: #ff6a3d; --mark-soft: rgba(255, 106, 61, 0.16);
   --viz: #5171bb; --sea-now: #007899; --sea-later: #42acd2;
   --k1: #854a01; --k2: #9c5f02; --k3: #b37400; --k4: #c98b01; --k5: #dea20b; --k6: #f1bc1c; --k7: #fad86a;
+  --g-water: #17191b; --g-urban: #151514; --g-green: #171915; --g-river: #1c2023;
   color-scheme: dark;
 }
 
@@ -121,7 +124,7 @@ a:hover { text-decoration-thickness: 2px; }
 #map .s-t { font: 400 calc(var(--u, 1) * 11px) var(--text); stroke-width: calc(var(--u, 1) * 3px); fill: var(--muted); }
 /* the scale bar and north mark, in the portfolio's grey; each line sets its own weight in screen pixels */
 #map .s-line { fill: none; stroke: var(--muted); stroke-linecap: butt; vector-effect: non-scaling-stroke; }
-#map .s-disc { fill: var(--paper); }  /* the north mark's circle looks open, and hides what it sits on */
+#map .s-disc { fill: var(--g-urban); }  /* the north mark's circle looks open: filled with the urban ground it sits on, it hides the hexagons' lines */
 #map .neat { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .hit { fill: transparent; cursor: pointer; }
 #map a:focus { outline: none; }
@@ -168,6 +171,13 @@ figcaption .src { display: block; margin-top: 4px; }
 .tree:hover .go-a, .tree:focus-visible .go-a { color: var(--mark); }
 .art { margin: 0; align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: flex-end; min-height: 0; }
 #art { display: block; width: auto; max-width: 100%; height: min(calc(100vh - 250px), 760px); overflow: visible; }
+/* the ground under the Chicago drawings (assets/ground.js, build/build-basemap.py): Figure 1 of the city-connectivity
+   paper on the light page, its inverse on the dark page, each tint as far from the paper; near invisible on purpose */
+.ground .gw, .ground .gi { fill: var(--g-water); fill-rule: evenodd; }
+.ground .gl { fill: var(--paper); fill-rule: evenodd; }
+.ground .gu { fill: var(--g-urban); fill-rule: evenodd; }
+.ground .gg { fill: var(--g-green); fill-rule: evenodd; }
+.ground .gr { fill: none; stroke: var(--g-river); stroke-width: .75; vector-effect: non-scaling-stroke; }
 #art .g { fill: none; stroke: var(--built-line); stroke-width: 1; vector-effect: non-scaling-stroke; opacity: .75; }
 #art .lake { fill: none; stroke: var(--water); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .art figcaption { text-align: right; }

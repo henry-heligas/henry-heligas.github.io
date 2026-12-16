@@ -52,7 +52,7 @@
           <span><i class="sw sw-ghost"></i>The rest of the city</span>
         </div>
         <figcaption><span id="cap"><b>Fig. 2.</b> Chicago as one game board: a street on every hexagon edge, a token for every hundred kids.</span>
-          <span class="src">Source: children aged 5 to 14, American Community Survey 2017–2021, by census tract; board from the Student Shuffle (2023). Counts are observed; placing them on streets is interpreted.</span></figcaption>
+          <span class="src">Source: children aged 5 to 14, American Community Survey 2017–2021, by census tract; board from the Student Shuffle (2023); ground from the US Census Bureau and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (Open Database License). Counts are observed; placing them on streets is interpreted.</span></figcaption>
       </figure>
         <ol class="entries">
           <li class="entry">
@@ -80,6 +80,7 @@
   </footer>
 </div>
 <script src="../catchment/city.js"></script>
+<script src="../assets/ground.js"></script>
 <script>
 // Draw the Chicago board. Boards already played are built (tokens on), today's is
 // hatched, and the rest of the city waits as a faint grid. Each board links to its day.
@@ -186,11 +187,16 @@
   const VB = [-pad, -pad, C.w + 2 * pad, C.h + 2 * pad];
   const svg = $('#map');
   svg.setAttribute('viewBox', VB.join(' '));
+  // under the board, the near-invisible ground of the city-connectivity paper's Figure 1 (assets/ground.js)
+  const G = window.CHICAGO_GROUND, ground = (x, y, w, h, clip) => G ? `<g class="ground" clip-path="url(#${clip})">` +
+    `<rect class="gw" x="${x}" y="${y}" width="${w}" height="${h}"/><path class="gl" d="${G.land}"/><path class="gu" d="${G.urban}"/>` +
+    `<path class="gg" d="${G.green}"/><path class="gi" d="${G.inland}"/><path class="gr" d="${G.rivers}"/></g>` : '';
   $('#board').style.setProperty('--ar', VB[2] / VB[3]);
   svg.innerHTML =
     `<defs><clipPath id="frame"><rect x="${VB[0]}" y="${VB[1]}" width="${VB[2]}" height="${VB[3]}"/></clipPath>` +
     `<pattern id="water" patternUnits="userSpaceOnUse" width="5" height="5"><path class="water-l" d="M0 2.5H5"/></pattern>` +
     `<pattern id="hatch" patternUnits="userSpaceOnUse" width="5" height="5"><path class="hatch-l" d="M-1 1L1 -1M0 5L5 0M4 6L6 4"/></pattern></defs>` +
+    ground(VB[0], VB[1], VB[2], VB[3], 'frame') +
     `<g clip-path="url(#frame)">${C.lake.map((r) => `<path class="lake" d="M${r.join('L')}Z"/>`).join('')}</g>` +
     `<path class="ghost" d="${path(S.map((_, i) => i))}"/>` +
     `<path class="tiles" d="${fill(hexes([...built]))}"/>` +
