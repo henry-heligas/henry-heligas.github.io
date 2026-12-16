@@ -121,6 +121,10 @@
                 <div class="cmp-pane cmp-top"><span class="cmp-lab">{{val:2100-upper.year}}, upper case</span><img {{img:creeks-2100.png}} alt="The same creeks in {{val:2100-upper.year}} in the upper climate case: much more of the land beside them floods from both the sea and the rivers." loading="lazy" draggable="false"></div>
                 <span class="cmp-line" aria-hidden="true"><span class="cmp-knob">‹ ›</span></span>
               </div>
+              <!-- the scale bar and north mark under both views (drw F-03, window x 3.1 to 126.2 mm), cut just wider than
+                   the views (x 4 to 126 mm) so the 0 and the north circle are whole: set 123.1/122 as wide and 0.9/122 to
+                   the left, so its bar has the maps' scale at any width -->
+              <img class="cmp-scale" {{img:creeks-scale.png}} alt="Scale bar for the two maps above, 0 to 2 kilometres, and a north mark pointing up" style="width: calc(100% * 123.1 / 122); max-width: none; margin-left: calc(-100% * 0.9 / 122);">
               <ul class="key map-key" aria-label="Legend">
                 <li><i class="lg lg-ground"></i>Land not flooded</li>
                 <li><i class="lg lg-water"></i>Sea and lakes</li>
