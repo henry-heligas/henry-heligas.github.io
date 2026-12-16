@@ -1,0 +1,61 @@
+{
+ "id": "I1",
+ "source": "S1",
+ "timestamp": "2026-12-16T05:27:00Z",
+ "tool": "drw.intake 0.7.0",
+ "sha256": "492b405330356c8c5797e8d63a6230d7761962848205acbc0ae81718a1de9ab3",
+ "bytes": 816986,
+ "format": "GeoTIFF",
+ "epsg": 3435,
+ "crs_from": "file",
+ "placed": false,
+ "layers": [
+  {
+   "name": "residents",
+   "geometry": "raster",
+   "features": 3958384,
+   "bounds": [
+    1090093.53046407,
+    1808404.6237224566,
+    1207941.0637974034,
+    1953023.75705579
+   ],
+   "fields": [],
+   "invalid": 0,
+   "epsg": 3435,
+   "raster": {
+    "band": 1,
+    "width": 1796,
+    "height": 2204,
+    "cell_size": [
+     65.61666666666667,
+     65.61666666666667
+    ],
+    "dtype": "float32",
+    "minimum": 0.0,
+    "maximum": 1319.1092529296875
+   }
+  }
+ ],
+ "findings": [
+  {
+   "metric": "crs.present",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.intake",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "raster.nodata",
+   "value": 1.0,
+   "verdict": "warn",
+   "basis": "computed",
+   "source": "drw.intake",
+   "offending_ids": [
+    "residents"
+   ],
+   "hint": "these bands name no nodata value, so every cell is drawn as data: a cell meant to hold nothing will be painted. Give the file a nodata value where it is made"
+  }
+ ]
+}

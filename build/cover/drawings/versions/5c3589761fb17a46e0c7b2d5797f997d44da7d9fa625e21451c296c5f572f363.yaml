@@ -1,0 +1,149 @@
+# Register - the agent's memory between sessions. Schema: Register in ontology/drawing-core.yaml.
+# The agent reads this first every session and keeps it current. Moves go to drawings/log.jsonl via `drw log`.
+name: Home page cover
+stage: purpose
+standard: iso-metric
+# The cover is a dark panel in both of the site's themes (the owner, 2026-12-15: "Dark panel always").
+ground: dark
+principles: ~/.drawing-ontology/principles/practice.yaml
+purpose:
+  summary: >-
+    The two images under the home page's cover on henryheligas.us: where Chicago's residents live and where its jobs
+    are, per hectare, from the urban-morpho-engine's building-by-building estimates. Each is drawn on black, at the
+    edge of seeing where densities are low (houses, 25 to 80 residents a hectare in twelve neighbourhoods sampled, at 1 to
+    4 per cent) and at
+    full brightness at the top: residents yellow, jobs blue. The page mixes the two over the cover's faint ground and
+    under its hexagon grid so that where both are dense they make green, as paints would, and not white, as light
+    adds: an SVG filter reads residents from the red channel and jobs from the blue, which is why the residents'
+    ramp holds no blue and the jobs' ramp no red, and mixes them by their minimum: what the two share is green, the
+    rest of the residents yellow and the rest of the jobs blue.
+  audience: public
+  reader: >-
+    A visitor to the home page, not a planner, who sees the cover before reading anything and should take from it at
+    a glance where the city lives, where it works, and where it does both.
+  questions:
+    - id: Q1
+      text: Where do Chicago's residents live, building by building, as a density?
+    - id: Q2
+      text: Where are Chicago's jobs, building by building, as a density?
+  surprises:
+    - >-
+      Most of the engine's Chicago neighbourhood sites were last run in August 2026, before its SQL stage estimated
+      buildings, and their tables use an older naming the tasks cannot read. 79 of them must run again before the
+      grids cover the city (98.9%); the batch waits for the owner's approval. Until then the grids hold 15 sites,
+      about a fifth of the city, and the rest is black.
+    - >-
+      The engine's Chicago sites overlap and each harvests past its boundary, so a census block can sit in several
+      sites, cut short near their edges. build/build-heat.py takes each block from the site whose boundary holds it
+      deepest, and only blocks inside the city limits.
+    - >-
+      The years differ: residents are the 2020 census, jobs LODES 2021, buildings Overture's release of 2026-11-18.
+    - >-
+      LODES jobs of a block with no building at all are put at the block's inside point (12,564 of 213,065 in the
+      first build).
+frame:
+  kind: projected
+  epsg: 3435
+  basis: declared
+  note: >-
+    Given by the work: the cover's hexagon grid (catchment/city.js) is in NAD83 / Illinois East (US survey feet),
+    from the Student Shuffle board, so the images must share its frame to sit on it exactly.
+sources:
+  - id: S1
+    path: data/residents.tif
+    kind: raster
+    origin: >-
+      build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 01's estimated residents of each
+      building (dasymetric_buildings_<site>.est_population) and task 01b's residents held at a block with no
+      habitable building, summed to 20 m cells and blurred by a 40 m Gaussian, in people per hectare.
+    origin_version: >-
+      Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); 2020 census blocks (P.L. 94-171);
+      Overture buildings release 2026-11-18.0; OpenStreetMap building and land-use tags from Geofabrik's Illinois
+      extract of 2026-11-25.
+    licence: >-
+      ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the census counts are
+      public domain.
+    attribution: >-
+      Residents: US Census Bureau, 2020 census, spread over buildings by the urban-morpho-engine. Buildings: Overture
+      Maps Foundation and © OpenStreetMap contributors (ODbL).
+    restriction: open
+    retrieved: "2026-12-16"
+    status: current
+  - id: S2
+    path: data/jobs.tif
+    kind: raster
+    origin: >-
+      build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 05's estimated jobs of each building
+      (buildings_dynamic_densities_<site>.lodes_daytime_workers), and the jobs of a block with no building at the
+      block's inside point, summed to 20 m cells and blurred by a 40 m Gaussian, in jobs per hectare.
+    origin_version: >-
+      Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); LEHD LODES 2021 workplace area
+      characteristics; Overture buildings release 2026-11-18.0; OpenStreetMap tags from Geofabrik's Illinois extract
+      of 2026-11-25.
+    licence: >-
+      ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the LODES counts are public
+      domain.
+    attribution: >-
+      Jobs: US Census Bureau, LEHD Origin-Destination Employment Statistics 2021, spread over buildings by the
+      urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).
+    restriction: open
+    retrieved: "2026-12-16"
+    status: current
+lens:
+  - match: residents
+    source: S1
+    meaning: Residents
+    ramp:
+      kind: sequential
+      units: per hectare
+      stops:
+        - {value: 0, colour: "#000000"}
+        - {value: 80, colour: "#0a0a00"}
+        - {value: 160, colour: "#4d4d00"}
+        - {value: 320, colour: "#a6a600"}
+        - {value: 800, colour: "#ffff00"}
+  - match: jobs
+    source: S2
+    meaning: Jobs
+    ramp:
+      kind: sequential
+      units: per hectare
+      stops:
+        - {value: 0, colour: "#000000"}
+        - {value: 50, colour: "#00264c"}
+        - {value: 200, colour: "#0066cc"}
+        - {value: 400, colour: "#0080ff"}
+views:
+  - id: V1
+    title: Residents
+    kind: map
+    answers: Q1
+    scale: 100000
+    layers:
+      - {source: S1, layer: residents}
+    extent: {bounds: [1090093.53, 1808423.76, 1207893.53, 1953023.76]}
+  - id: V2
+    title: Jobs
+    kind: map
+    answers: Q2
+    scale: 100000
+    layers:
+      - {source: S2, layer: jobs}
+    extent: {bounds: [1090093.53, 1808423.76, 1207893.53, 1953023.76]}
+sheets:
+  - {id: F-01, title: Where Chicago lives and where it works, layout: figure, views: [V1, V2]}
+decisions:
+  - id: K1
+    question: "Issue F-01 (D3) to the public, as the image under the home page's cover on henryheligas.us?"
+    selected: [F-01]
+    audience: public
+    rationale: >-
+      F-01 answers Q1 and Q2, one view each, on all 94 engine sites that lie in the city: 38,541 census blocks,
+      2,704,527 residents and 1,300,779 LODES 2021 jobs placed or held, each block counted from one site only.
+      It was drawn (D3), looked at whole and closer at its keys, read legible, and passes every measure. Both
+      sources are open and credited on the sheet, and the page's caption carries the same credits. Before
+      deciding, the owner should weigh two things the drafter could not: the sheet weighs 1.8 MB (1.3 MB
+      compressed) on a home page that otherwise weighs about 75 KB, because the standard's smallest scale,
+      1:100,000, draws every 20 m cell; and LODES counts some employers' jobs at one address (the Federal Center
+      in the Loop reads 44,700 jobs per hectare), which the ramp's top of 400 hides but does not correct.
+    decided_by: agent-proposed

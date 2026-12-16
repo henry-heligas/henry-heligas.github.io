@@ -1,0 +1,422 @@
+{
+ "id": "D8",
+ "sheet": "F-01",
+ "timestamp": "2026-12-16T20:18:23Z",
+ "tool": "drw 0.7.0; shapely 2.2.0; GEOS 3.14.1; pyproj 3.8.0; PROJ 9.8.1; rasterio 1.5.2; GDAL 3.12.2",
+ "inputs_hash": "269567c315b2cbd7f7ad8882d5d30653911a952fcfe0fe62e9ef3a047abb9fa5",
+ "file": "sheets/F-01.svg",
+ "sha256": "8ea23617ff4cefb361e43143664cfffd86a500e4d03e27b484faf0cb810536e3",
+ "frame": "EPSG:3435",
+ "sources": [
+  {
+   "source": "S1",
+   "sha256": "27fa217cb6a69f5b243e714529a6ec19bc3cb2d8e842cb6ee1ca4f4e41f7b935"
+  },
+  {
+   "source": "S2",
+   "sha256": "4e06abeaa88a74edd953a583b24f0121d38e2d4f531f361241c8fbbb6ed1d4bb"
+  }
+ ],
+ "views": [
+  {
+   "view": "V1",
+   "scale": 100000,
+   "bounds": [
+    1090093.53,
+    1808423.76,
+    1207893.53,
+    1953023.76
+   ],
+   "pivot": [
+    1148993.53,
+    1880723.76
+   ],
+   "paper_mm": [
+    359.055,
+    440.742
+   ],
+   "north_deg": -0.4031,
+   "layers": [
+    {
+     "source": "S1",
+     "layer": "residents",
+     "features": 3956180,
+     "rule": "match:residents",
+     "drawn": true,
+     "raster": {
+      "band": 1,
+      "resampling": "nearest",
+      "cell_mm": 0.2,
+      "cells": [
+       1795,
+       2204
+      ],
+      "minimum": 0.0,
+      "maximum": 1683.0214
+     }
+    }
+   ]
+  },
+  {
+   "view": "V2",
+   "scale": 100000,
+   "bounds": [
+    1090093.53,
+    1808423.76,
+    1207893.53,
+    1953023.76
+   ],
+   "pivot": [
+    1148993.53,
+    1880723.76
+   ],
+   "paper_mm": [
+    359.055,
+    440.742
+   ],
+   "north_deg": -0.4031,
+   "layers": [
+    {
+     "source": "S2",
+     "layer": "jobs",
+     "features": 3956180,
+     "rule": "match:jobs",
+     "drawn": true,
+     "raster": {
+      "band": 1,
+      "resampling": "nearest",
+      "cell_mm": 0.2,
+      "cells": [
+       1795,
+       2204
+      ],
+      "minimum": 0.0,
+      "maximum": 44724.0547
+     }
+    }
+   ]
+  }
+ ],
+ "credits": [
+  "Residents: US Census Bureau, 2020 census, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).",
+  "Jobs: US Census Bureau, LEHD Origin-Destination Employment Statistics 2021, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL)."
+ ],
+ "restriction": "open",
+ "ground": "dark #232326",
+ "measures": [
+  {
+   "metric": "scale.standard",
+   "subject": "V1",
+   "value": 100000.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.missing",
+   "subject": "V1",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.unknown",
+   "subject": "V1",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.empty",
+   "subject": "V1",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "features.small",
+   "subject": "V1",
+   "value": 0.0,
+   "unit": "share",
+   "max": 0.5,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "geometry.invalid",
+   "subject": "V1",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "frame.area",
+   "subject": "V1",
+   "value": 1.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "frame.distortion",
+   "subject": "V1",
+   "value": 6.02,
+   "unit": "ppm",
+   "max": 1000.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.placed",
+   "subject": "V1",
+   "value": 0.0,
+   "unit": "labels",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.dropped",
+   "subject": "V1",
+   "value": 0.0,
+   "unit": "labels",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.overlapping",
+   "subject": "V1",
+   "value": 0.0,
+   "unit": "labels",
+   "max": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "north.true",
+   "subject": "V1",
+   "value": -0.4031,
+   "unit": "deg clockwise from sheet top",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "scale.standard",
+   "subject": "V2",
+   "value": 100000.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.missing",
+   "subject": "V2",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.unknown",
+   "subject": "V2",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "layers.empty",
+   "subject": "V2",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "features.small",
+   "subject": "V2",
+   "value": 0.0,
+   "unit": "share",
+   "max": 0.5,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "geometry.invalid",
+   "subject": "V2",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "frame.area",
+   "subject": "V2",
+   "value": 1.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "frame.distortion",
+   "subject": "V2",
+   "value": 6.02,
+   "unit": "ppm",
+   "max": 1000.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.placed",
+   "subject": "V2",
+   "value": 0.0,
+   "unit": "labels",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.dropped",
+   "subject": "V2",
+   "value": 0.0,
+   "unit": "labels",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "labels.overlapping",
+   "subject": "V2",
+   "value": 0.0,
+   "unit": "labels",
+   "max": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "north.true",
+   "subject": "V2",
+   "value": -0.4031,
+   "unit": "deg clockwise from sheet top",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "georeference.assumed",
+   "subject": "F-01",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "attribution.complete",
+   "subject": "F-01",
+   "value": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "colours.distinct",
+   "subject": "F-01",
+   "value": 0.0,
+   "unit": "pairs",
+   "max": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "colours.ground",
+   "subject": "F-01",
+   "value": 0.0,
+   "unit": "entries",
+   "max": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "colours.ramp",
+   "subject": "F-01",
+   "value": 0.0,
+   "unit": "ramps",
+   "max": 0.0,
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.draw",
+   "offending_ids": [],
+   "hint": ""
+  }
+ ]
+}

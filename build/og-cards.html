@@ -27,8 +27,11 @@
   p { margin: 26px 0 0; font: 400 30px/1.3 "Libre Franklin", sans-serif; color: var(--ink-2); }
   .card.atlas p { font-size: 27px; }
   .where { margin-top: auto; font: 500 20px "Libre Franklin", sans-serif; color: var(--muted); }
-  svg { display: block; width: 100%; height: 100%; overflow: visible; }
-  #art .g { fill: none; stroke: var(--line); stroke-width: .8; vector-effect: non-scaling-stroke; opacity: .5; }
+  .card > svg { display: block; width: 100%; height: 100%; overflow: visible; }  /* not the cover's nested crops */
+  /* the home page's cover (assets/site.css): a dark panel, the ground in its dark tints, residents and jobs added */
+  #art { isolation: isolate; } #art .panel { fill: #121211; } #art .heat { mix-blend-mode: plus-lighter; }
+  #art .ground .gw, #art .ground .gi { fill: #17191b; } #art .ground .gl { fill: #121211; }
+  #art .ground .gu { fill: #151514; } #art .ground .gg { fill: #171915; } #art .ground .gr { stroke: #1c2023; }
   /* the near-invisible ground, as on the home page (assets/site.css, assets/ground.js) */
   .ground .gw, .ground .gi { fill: var(--g-water); fill-rule: evenodd; } .ground .gl { fill: var(--paper); fill-rule: evenodd; }
   .ground .gu { fill: var(--g-urban); fill-rule: evenodd; } .ground .gg { fill: var(--g-green); fill-rule: evenodd; }
@@ -48,7 +51,6 @@
   </div>
   <svg id="fig"></svg>
 </div>
-<script src="../catchment/city.js"></script>
 <script src="../assets/ground.js"></script>
 <script src="../connectivity/summary.js"></script>
 <script>
@@ -58,17 +60,22 @@ if (card === 'site') {
   $('#h').textContent = 'Henry Heligas';
   $('#t').textContent = 'Economist and planner in Chicago. Models, maps and games about where a city puts things, and who can reach them.';
   $('#w').textContent = 'henryheligas.us';
-  // the home page's drawing: the Student Shuffle's street grid, faint, on the ground
-  const C = window.CATCHMENT_CITY, V = C.verts, pad = 10, G = window.CHICAGO_GROUND;
-  const d = C.segs.map(([a, b]) => `M${V[a][0]} ${V[a][1]}L${V[b][0]} ${V[b][1]}`).join('');
+  // the home page's drawing (index.html): where Chicago lives and works, build/cover's figure, both views added
+  const G = window.CHICAGO_GROUND, F = [-10, -10, 1178, 1446];  // the frame, as index.html
   svg.id = 'art';
-  svg.setAttribute('viewBox', `${-pad} ${-pad} ${C.w + 2 * pad} ${C.h + 2 * pad}`);
+  const HEAT = { href: 'cover/drawings/issued/M24/sheets/F-01.svg', w: 731.11, h: 496.25,
+    views: [[4, 8.36, 359.06, 440.74], [368.06, 8.36, 359.06, 440.74]] };
+  const e = 1.5, k = F[2] / HEAT.views[0][2];  // cropped 1.5 mm inside the neat line, as index.html
+  const heat = HEAT.views.map(([x, y, w, h]) => `<svg class="heat" x="${F[0] + e * k}" y="${F[1] + e * k}" ` +
+    `width="${F[2] - 2 * e * k}" height="${F[3] - 2 * e * k}" viewBox="${x + e} ${y + e} ${w - 2 * e} ${h - 2 * e}" ` +
+    `preserveAspectRatio="none"><image href="${HEAT.href}" width="${HEAT.w}" height="${HEAT.h}"/></svg>`).join('');
+  svg.setAttribute('viewBox', F.join(' '));
   svg.setAttribute('preserveAspectRatio', 'xMaxYMid meet');
-  svg.innerHTML = `<defs><clipPath id="fr"><rect x="${-pad}" y="${-pad}" width="${C.w + 2 * pad}" height="${C.h + 2 * pad}"/></clipPath></defs>` +
-    `<g class="ground" clip-path="url(#fr)"><rect class="gw" x="${-pad}" y="${-pad}" width="${C.w + 2 * pad}" height="${C.h + 2 * pad}"/>` +
+  svg.innerHTML = `<defs><clipPath id="fr"><rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/></clipPath></defs>` +
+    `<rect class="panel" x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/>` +
+    `<g class="ground" clip-path="url(#fr)"><rect class="gw" x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/>` +
     `<path class="gl" d="${G.land}"/><path class="gu" d="${G.urban}"/><path class="gg" d="${G.green}"/><path class="gi" d="${G.inland}"/>` +
-    `<path class="gr" d="${G.rivers}"/></g>` +
-    `<path class="g" d="${d}"/>`;
+    `<path class="gr" d="${G.rivers}"/></g>` + heat;
 } else {
   $('#card').classList.add('atlas');
   $('#h').textContent = 'City Connectivity';

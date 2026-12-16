@@ -178,7 +178,12 @@ figcaption .src { display: block; margin-top: 4px; }
 .ground .gu { fill: var(--g-urban); fill-rule: evenodd; }
 .ground .gg { fill: var(--g-green); fill-rule: evenodd; }
 .ground .gr { fill: none; stroke: var(--g-river); stroke-width: .75; vector-effect: non-scaling-stroke; }
-#art .g { fill: none; stroke: var(--built-line); stroke-width: .6; vector-effect: non-scaling-stroke; opacity: .45; }
+/* the cover is a dark panel in both themes (the owner, 2026-12-15), so its ground takes the dark tints whatever the page */
+#art .panel { fill: #121211; }
+#art .ground .gw, #art .ground .gi { fill: #17191b; } #art .ground .gl { fill: #121211; }
+#art .ground .gu { fill: #151514; } #art .ground .gg { fill: #171915; } #art .ground .gr { stroke: #1c2023; }
+#art { isolation: isolate; }  /* what blends, blends onto the panel and ground, not the page */
+#art .heat { mix-blend-mode: plus-lighter; }  /* the two views add onto the ground, and onto each other */
 .art figcaption { text-align: right; }
 .landing .foot { margin-top: 36px; }
 /* ---- section pages ---- */

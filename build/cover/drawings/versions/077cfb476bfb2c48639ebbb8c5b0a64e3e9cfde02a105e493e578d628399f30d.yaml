@@ -1,0 +1,132 @@
+# Register - the agent's memory between sessions. Schema: Register in ontology/drawing-core.yaml.
+# The agent reads this first every session and keeps it current. Moves go to drawings/log.jsonl via `drw log`.
+name: Home page cover
+stage: purpose
+standard: iso-metric
+# The cover is a dark panel in both of the site's themes (the owner, 2026-12-15: "Dark panel always").
+ground: dark
+principles: ~/.drawing-ontology/principles/practice.yaml
+purpose:
+  summary: >-
+    The two images under the home page's cover on henryheligas.us: where Chicago's residents live and where its jobs
+    are, per hectare, from the urban-morpho-engine's building-by-building estimates. The page adds the two images
+    together (CSS plus-lighter) over the cover's faint ground and under its hexagon grid, so each is drawn on black at
+    half value: residents yellow, jobs red (the land-use colours of the APA's Land-Based Classification Standards),
+    and where both are dense they add up to orange.
+  audience: public
+  reader: >-
+    A visitor to the home page, not a planner, who sees the cover before reading anything and should take from it at
+    a glance where the city lives, where it works, and where it does both.
+  questions:
+    - id: Q1
+      text: Where do Chicago's residents live, building by building, as a density?
+    - id: Q2
+      text: Where are Chicago's jobs, building by building, as a density?
+  surprises:
+    - >-
+      Most of the engine's Chicago neighbourhood sites were last run in August 2026, before its SQL stage estimated
+      buildings, and their tables use an older naming the tasks cannot read. 79 of them must run again before the
+      grids cover the city (98.9%); the batch waits for the owner's approval. Until then the grids hold 15 sites,
+      about a fifth of the city, and the rest is black.
+    - >-
+      The engine's Chicago sites overlap and each harvests past its boundary, so a census block can sit in several
+      sites, cut short near their edges. build/build-heat.py takes each block from the site whose boundary holds it
+      deepest, and only blocks inside the city limits.
+    - >-
+      The years differ: residents are the 2020 census, jobs LODES 2021, buildings Overture's release of 2026-11-18.
+    - >-
+      LODES jobs of a block with no building at all are put at the block's inside point (12,564 of 213,065 in the
+      first build).
+frame:
+  kind: projected
+  epsg: 3435
+  basis: declared
+  note: >-
+    Given by the work: the cover's hexagon grid (catchment/city.js) is in NAD83 / Illinois East (US survey feet),
+    from the Student Shuffle board, so the images must share its frame to sit on it exactly.
+sources:
+  - id: S1
+    path: data/residents.tif
+    kind: raster
+    origin: >-
+      build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 01's estimated residents of each
+      building (dasymetric_buildings_<site>.est_population) and task 01b's residents held at a block with no
+      habitable building, summed to 20 m cells and blurred by a 40 m Gaussian, in people per hectare.
+    origin_version: >-
+      Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); 2020 census blocks (P.L. 94-171);
+      Overture buildings release 2026-11-18.0; OpenStreetMap building and land-use tags from Geofabrik's Illinois
+      extract of 2026-11-25.
+    licence: >-
+      ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the census counts are
+      public domain.
+    attribution: >-
+      Residents: US Census Bureau, 2020 census, spread over buildings by the urban-morpho-engine. Buildings: Overture
+      Maps Foundation and © OpenStreetMap contributors (ODbL).
+    restriction: open
+    retrieved: "2026-12-16"
+    status: current
+  - id: S2
+    path: data/jobs.tif
+    kind: raster
+    origin: >-
+      build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 05's estimated jobs of each building
+      (buildings_dynamic_densities_<site>.lodes_daytime_workers), and the jobs of a block with no building at the
+      block's inside point, summed to 20 m cells and blurred by a 40 m Gaussian, in jobs per hectare.
+    origin_version: >-
+      Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); LEHD LODES 2021 workplace area
+      characteristics; Overture buildings release 2026-11-18.0; OpenStreetMap tags from Geofabrik's Illinois extract
+      of 2026-11-25.
+    licence: >-
+      ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the LODES counts are public
+      domain.
+    attribution: >-
+      Jobs: US Census Bureau, LEHD Origin-Destination Employment Statistics 2021, spread over buildings by the
+      urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).
+    restriction: open
+    retrieved: "2026-12-16"
+    status: current
+lens:
+  - match: residents
+    source: S1
+    meaning: Residents
+    ramp:
+      kind: sequential
+      units: per hectare
+      stops:
+        - {value: 0, colour: "#000000"}
+        - {value: 10, colour: "#1a1a00"}
+        - {value: 50, colour: "#3a3a00"}
+        - {value: 150, colour: "#5a5a00"}
+        - {value: 400, colour: "#808000"}
+  - match: jobs
+    source: S2
+    meaning: Jobs
+    ramp:
+      kind: sequential
+      units: per hectare
+      stops:
+        - {value: 0, colour: "#000000"}
+        - {value: 10, colour: "#1a0000"}
+        - {value: 50, colour: "#3a0000"}
+        - {value: 150, colour: "#5a0000"}
+        - {value: 400, colour: "#800000"}
+views:
+  - id: V1
+    title: Residents
+    kind: map
+    answers: Q1
+    scale: 100000
+    layers:
+      - {source: S1, layer: residents}
+    extent: {bounds: [1090093.53, 1808423.76, 1207893.53, 1953023.76]}
+  - id: V2
+    title: Jobs
+    kind: map
+    answers: Q2
+    scale: 100000
+    layers:
+      - {source: S2, layer: jobs}
+    extent: {bounds: [1090093.53, 1808423.76, 1207893.53, 1953023.76]}
+sheets:
+  - {id: F-01, title: Where Chicago lives and where it works, layout: figure, views: [V1, V2]}
+decisions: []

@@ -9,3 +9,6 @@ work/*
 
 # The owner's waivers for uses of 'architect' (build/launch.py). Only the owner adds lines.
 build/architect-waivers.txt
+
+# drw's images are for looking at, never committed (build/cover/AGENTS.md)
+build/cover/drawings/previews/

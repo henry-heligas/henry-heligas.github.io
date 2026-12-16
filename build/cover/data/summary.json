@@ -1,0 +1,45 @@
+{
+ "sigma_m": 40.0,
+ "cell_m": 20,
+ "grid": [
+  1796,
+  2204
+ ],
+ "frame_epsg3435": [
+  1090093.53046407,
+  1808423.75705579,
+  1207893.53046407,
+  1953023.75705579
+ ],
+ "sites": 94,
+ "blocks_in_city": 38763,
+ "blocks_taken": 38541,
+ "checks": {
+  "residents placed": 2692284,
+  "residents held at a block": 12243,
+  "residents, census blocks": 2707667,
+  "jobs, LODES blocks": 1300779,
+  "jobs placed in buildings": 1232745,
+  "jobs of blocks with no building, at the block": 68034
+ },
+ "residents": {
+  "total": 2704527,
+  "per_ha_max": 1683.0,
+  "per_ha_p50_p90_p99_p999": [
+   43.7,
+   116.8,
+   271.7,
+   636.3
+  ]
+ },
+ "jobs": {
+  "total": 1300779,
+  "per_ha_max": 44724.1,
+  "per_ha_p50_p90_p99_p999": [
+   1.7,
+   33.1,
+   452.2,
+   3701.1
+  ]
+ }
+}
