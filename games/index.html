@@ -229,16 +229,21 @@
     label.querySelectorAll('text').forEach((t) => t.setAttribute('text-anchor', right ? 'start' : 'end'));
     g.insertAdjacentHTML('afterbegin',
       `<path class="leader" d="M${r1(cx)} ${r1(cy)}L${r1(right ? bx1 : bx0)} ${r1(ly)}L${r1(ex)} ${r1(ly)}"/><circle class="dot" cx="${r1(cx)}" cy="${r1(cy)}" r="${r1(2.5 * u)}"/>`);
-    // scale bar (0-1-2 miles) and north arrow, lower left
-    const sx = VB[0] + 14 * u, sy = VB[1] + VB[3] - 16 * u, h = 4 * u;
+    // scale bar (0 to 2 miles) lower left and north mark lower right, as in the print portfolio and on every map
+    // since 2026-12-15: a line with ticks centred on it, ranked by weight and length (the ends, the middle, the
+    // quarters), only 0 and 2 lettered with the unit after; an open circle with one tick to north. The portfolio's
+    // millimetres are drawn at PX screen pixels each: its 5.5 pt lettering at the size of this map's 11 px figures.
+    const PX = 5.7, mm = (v) => v * PX * u, w = (v) => `stroke-width:${Math.round(v * PX * 100) / 100}px`;
+    const sx = VB[0] + 14 * u, sy = VB[1] + VB[3] - 16 * u;
+    const ticks = [[0, 0.3, 2], [2, 0.3, 2], [1, 0.18, 1.4], [0.5, 0.1, 0.9], [1.5, 0.1, 0.9]]; // [miles, weight, length] in mm
+    const nx = VB[0] + VB[2] - 14 * u - mm(1.4), r = mm(1.4);
     g.insertAdjacentHTML('beforeend',
-      `<rect class="s-fill" x="${r1(sx)}" y="${r1(sy - h)}" width="${r1(MILE)}" height="${r1(h)}"/>` +
-      `<rect class="s-bar" x="${r1(sx)}" y="${r1(sy - h)}" width="${r1(2 * MILE)}" height="${r1(h)}"/>` +
-      [0, 1, 2].map((i) => `<text class="s-t" x="${r1(sx + i * MILE)}" y="${r1(sy - h - 5 * u)}" text-anchor="middle">${i}</text>`).join('') +
-      `<text class="s-t" x="${r1(sx + 2 * MILE + 8 * u)}" y="${r1(sy)}">mi</text>` +
-      `<g transform="translate(${r1(sx + 7 * u)} ${r1(sy - h - 26 * u)}) scale(${r1(u * 100) / 100})">` +
-      `<path class="s-fill" d="M0 -16L5 0L0 -4Z"/><path class="s-bar" d="M0 -16L-5 0L0 -4Z"/>` +
-      `<text class="s-n" x="0" y="-20" text-anchor="middle" style="font-size:12px">N</text></g>`);
+      `<path class="s-line" style="${w(0.15)}" d="M${r1(sx)} ${r1(sy)}H${r1(sx + 2 * MILE)}"/>` +
+      ticks.map(([mi, wt, len]) => `<path class="s-line" style="${w(wt)}" d="M${r1(sx + mi * MILE)} ${r1(sy - mm(len) / 2)}V${r1(sy + mm(len) / 2)}"/>`).join('') +
+      [0, 2].map((i) => `<text class="s-t" x="${r1(sx + i * MILE)}" y="${r1(sy - mm(1) - mm(0.6))}" text-anchor="middle">${i}</text>`).join('') +
+      `<text class="s-t" x="${r1(sx + 2 * MILE + 6 * u)}" y="${r1(sy - mm(1) - mm(0.6))}">mi</text>` +
+      `<circle class="s-line s-disc" style="${w(0.1)}" cx="${r1(nx)}" cy="${r1(sy)}" r="${r1(r)}"/>` +
+      `<path class="s-line" style="${w(0.2)}" d="M${r1(nx)} ${r1(sy)}V${r1(sy - r + mm(0.05))}"/>`);
   };
   if ('ResizeObserver' in window) new ResizeObserver(annotate).observe(svg); else addEventListener('resize', annotate);
   annotate();

@@ -118,10 +118,10 @@ a:hover { text-decoration-thickness: 2px; }
 #map text { fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-linejoin: round; }
 #map .c-area { font: 600 calc(var(--u, 1) * 17px) var(--display); text-transform: uppercase; letter-spacing: .03em; stroke-width: calc(var(--u, 1) * 5px); }
 #map .c-no { font: 400 calc(var(--u, 1) * 12px) var(--text); stroke-width: calc(var(--u, 1) * 4px); }
-#map .s-t { font: 400 calc(var(--u, 1) * 11px) var(--text); stroke-width: calc(var(--u, 1) * 3px); }
-#map .s-n { font: 600 calc(var(--u, 1) * 12px) var(--display); stroke-width: 0; }
-#map .s-bar { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
-#map .s-fill { fill: var(--ink); }
+#map .s-t { font: 400 calc(var(--u, 1) * 11px) var(--text); stroke-width: calc(var(--u, 1) * 3px); fill: var(--muted); }
+/* the scale bar and north mark, in the portfolio's grey; each line sets its own weight in screen pixels */
+#map .s-line { fill: none; stroke: var(--muted); stroke-linecap: butt; vector-effect: non-scaling-stroke; }
+#map .s-disc { fill: var(--paper); }  /* the north mark's circle looks open, and hides what it sits on */
 #map .neat { fill: none; stroke: var(--ink); stroke-width: 1; vector-effect: non-scaling-stroke; }
 #map .hit { fill: transparent; cursor: pointer; }
 #map a:focus { outline: none; }
