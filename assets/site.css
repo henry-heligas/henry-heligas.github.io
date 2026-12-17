@@ -180,11 +180,13 @@ figcaption .src { display: block; margin-top: 4px; }
 .ground .gr { fill: none; stroke: var(--g-river); stroke-width: .75; vector-effect: non-scaling-stroke; }
 /* the cover is a dark panel in both themes (the owner, 2026-12-15), so its ground takes the dark tints whatever the page */
 #art .panel { fill: #121211; }
-#art .ground .gw, #art .ground .gi { fill: #17191b; } #art .ground .gl { fill: #121211; }
+#art .ground .gi { fill: #17191b; } #art .ground .gl { fill: #121211; }
 #art .ground .gu { fill: #151514; } #art .ground .gg { fill: #171915; } #art .ground .gr { stroke: #1c2023; }
 #art { isolation: isolate; }  /* what blends, blends onto the panel and ground, not the page */
 #art .heat { mix-blend-mode: plus-lighter; }  /* the two views add onto the ground, and onto each other */
 .art figcaption { text-align: right; }
+.art figcaption .t { display: block; color: var(--ink-2); }  /* one line: what it is, no more (the owner, 2026-12-16) */
+.art figcaption .src { margin: 3px 0 0; padding: 0; list-style: none; font-size: 11px; line-height: 1.45; }
 .landing .foot { margin-top: 36px; }
 /* ---- section pages ---- */
 .crumb { margin: 0; padding: 26px 0 0; font-size: 13px; color: var(--muted); }
@@ -234,16 +236,10 @@ figcaption .src { display: block; margin-top: 4px; }
   .tree b { font-size: 28px; }
 }
 
-/* Landing on large screens: when the window is wider than the page, a faint hexagon field fills
-   the rest, the same grid the drawing is made of. The page itself stays a white column.
-   To use another graphic or a photograph, replace the background-image below (and set
-   background-size: cover for a photograph). */
+/* Landing on large screens: the page keeps its width and the window around it is plain paper (the hexagon field that
+   filled it was taken out, the owner, 2026-12-16). */
 @media (min-width: 1100px) {
-  body.landing { background-color: var(--paper); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='22.517' viewBox='0 0 39 22.517'%3E%3Cpath d='M0 11.2585L6.5 0H19.5L26 11.2585L19.5 22.517H6.5ZM26 11.2585H39' fill='none' stroke='%23dddcd5' stroke-width='1'/%3E%3C/svg%3E"); background-size: 39px 22.517px; background-position: center top; }
-  .landing .wrap { max-width: 948px; padding: 0 48px 40px; min-height: 100vh; background: var(--paper); }
-}
-@media (min-width: 1100px) and (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) body.landing { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='39' height='22.517' viewBox='0 0 39 22.517'%3E%3Cpath d='M0 11.2585L6.5 0H19.5L26 11.2585L19.5 22.517H6.5ZM26 11.2585H39' fill='none' stroke='%232b2b28' stroke-width='1'/%3E%3C/svg%3E"); }
+  .landing .wrap { max-width: 948px; padding: 0 48px 40px; min-height: 100vh; }
 }
 
 /* Contact stands apart from the section links: at the end of the bar on wide screens, and beside

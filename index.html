@@ -45,7 +45,8 @@
     </div>
     <figure class="art" id="artfig">
       <svg id="art" role="img" aria-label="Map of Chicago on black that glows yellow where people live and work, brightest in the Loop and along the lakefront."></svg>
-      <figcaption>Where Chicago lives and works, building by building: residents and jobs per hectare, added, so the city glows brightest where most people live or work. From the 2020 census and LODES 2021, spread over buildings by the urban-morpho-engine. Buildings and ground: Overture Maps Foundation, the US Census Bureau and © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> (Open Database License).</figcaption>
+      <figcaption><span class="t">Commercial and Residential Activity in Chicago</span>
+        <ul class="src"><li>US Census Bureau</li><li>Overture Maps Foundation</li><li>© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a></li></ul></figcaption>
     </figure>
   </main>
 
@@ -57,33 +58,11 @@
   </footer>
 </div>
 <script src="assets/ground.js"></script>
+<script src="assets/cover.js"></script>
 <script>
-// The cover drawing: where Chicago lives and works, residents and jobs per hectare, both yellow, added.
-(function () {
-  const svg = document.querySelector('#art');
-  if (!svg) return;
-  // the frame: Chicago in EPSG:3435 (Illinois East, US survey feet) in units of 100 ft, y down, from x 1,090,093.53 and
-  // y 1,953,023.76 (its top left), 1,178 by 1,446 units; build/cover's views and assets/ground.js share it
-  const F = [-10, -10, 1178, 1446];
-  // under it, the near-invisible ground of the city-connectivity paper's Figure 1 (assets/ground.js)
-  const G = window.CHICAGO_GROUND, ground = G ? `<g class="ground" clip-path="url(#fr)">` +
-    `<rect class="gw" x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/><path class="gl" d="${G.land}"/><path class="gu" d="${G.urban}"/>` +
-    `<path class="gg" d="${G.green}"/><path class="gi" d="${G.inland}"/><path class="gr" d="${G.rivers}"/></g>` : '';
-  // the two views of the drw figure (build/cover), each on black: cropped from the figure to its view's image and added
-  // (plus-lighter), so the city glows where people live or work. A view's window is the frame at 1:100,000, so its
-  // image covers the frame exactly.
-  const HEAT = { href: 'build/cover/drawings/issued/M24/sheets/F-01.svg', w: 731.11, h: 496.25,
-    views: [[4, 8.36, 359.06, 440.74], [368.06, 8.36, 359.06, 440.74]] };
-  // cropped 1.5 mm inside the view's 0.18 mm neat line (the page draws the figure at screen size, so the line smears a
-  // pixel), and placed the same distance in, so nothing moves; the grids are zero that close to the frame
-  const e = 1.5, k = F[2] / HEAT.views[0][2];  // mm cut in, and cover units per figure mm
-  const heat = HEAT.views.map(([x, y, w, h]) => `<svg class="heat" x="${F[0] + e * k}" y="${F[1] + e * k}" ` +
-    `width="${F[2] - 2 * e * k}" height="${F[3] - 2 * e * k}" viewBox="${x + e} ${y + e} ${w - 2 * e} ${h - 2 * e}" ` +
-    `preserveAspectRatio="none"><image href="${HEAT.href}" width="${HEAT.w}" height="${HEAT.h}"/></svg>`).join('');
-  svg.setAttribute('viewBox', F.join(' '));
-  svg.innerHTML = `<defs><clipPath id="fr"><rect x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/></clipPath></defs>` +
-    `<rect class="panel" x="${F[0]}" y="${F[1]}" width="${F[2]}" height="${F[3]}"/>` + ground + heat;
-})();
+// the cover drawing: where Chicago lives and works (assets/cover.js)
+const art = document.querySelector('#art');
+if (art) drawCover(art, '');
 </script>
 </body>
 </html>
