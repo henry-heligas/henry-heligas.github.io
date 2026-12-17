@@ -1,0 +1,83 @@
+{
+ "credits": [
+  "Residents: US Census Bureau, 2020 census, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).",
+  "Jobs: US Census Bureau, LEHD Origin-Destination Employment Statistics 2021, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL)."
+ ],
+ "decision": {
+  "audience": "public",
+  "decided_by": "person",
+  "id": "K2"
+ },
+ "fragment": "M29",
+ "issued": "2026-12-17T20:03:34Z",
+ "items": [
+  {
+   "files": [
+    {
+     "path": "sheets/F-01.svg",
+     "sha256": "f0f36b2d9df81ee50f97c7b55af027c9a541471c095c3ea7e13d5a027c1660fe"
+    }
+   ],
+   "inputs_hash": "62d886872529d52c65373c219768097b1db88e4777eca3496a235c99df25ab4c",
+   "item": "F-01",
+   "made": "computed",
+   "proved": "made again from its inputs before it was issued, and found the same",
+   "record": "D11",
+   "restriction": "open"
+  }
+ ],
+ "made_against": {
+  "pin.yaml": "554651c6738ac72f1f25cb8a09c6296bc9fbf996912539ea2f222999c438a9e2",
+  "register.yaml": "4b7bb6c1dfdfb786287c548b03e2041e618092f47e98cc18a26f4965ace94927"
+ },
+ "made_by": {
+  "core": "ontology-core 0.7.4",
+  "tool": "drw 0.8.1"
+ },
+ "not_included": "References name what the items rest on, with hashes and terms. Their contents are not in this fragment.",
+ "project": "Home page cover",
+ "references": [
+  {
+   "attribution": "Residents: US Census Bureau, 2020 census, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).",
+   "id": "S1",
+   "kind": "raster",
+   "licence": "ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the census counts are public domain.",
+   "origin": "build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 01's estimated residents of each building (dasymetric_buildings_<site>.est_population) and task 01b's residents held at a block with no habitable building, summed to 20 m cells and blurred by a 40 m Gaussian, in people per hectare.",
+   "origin_version": "Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); 2020 census blocks (P.L. 94-171); Overture buildings release 2026-11-18.0; OpenStreetMap building and land-use tags from Geofabrik's Illinois extract of 2026-11-25.",
+   "path": "data/residents.tif",
+   "restriction": "open",
+   "retrieved": "2026-12-16",
+   "sha256": "27fa217cb6a69f5b243e714529a6ec19bc3cb2d8e842cb6ee1ca4f4e41f7b935"
+  },
+  {
+   "attribution": "Jobs: US Census Bureau, LEHD Origin-Destination Employment Statistics 2021, spread over buildings by the urban-morpho-engine. Buildings: Overture Maps Foundation and © OpenStreetMap contributors (ODbL).",
+   "id": "S2",
+   "kind": "raster",
+   "licence": "ODbL 1.0, as a database derived from Overture's buildings and OpenStreetMap's tags; the LODES counts are public domain.",
+   "origin": "build/build-heat.py from the urban-morpho-engine's PostGIS tables: task 05's estimated jobs of each building (buildings_dynamic_densities_<site>.lodes_daytime_workers), and the jobs of a block with no building at the block's inside point, summed to 20 m cells and blurred by a 40 m Gaussian, in jobs per hectare.",
+   "origin_version": "Engine sites as of 2026-12-16 (build/cover/data/summary.json lists them); LEHD LODES 2021 workplace area characteristics; Overture buildings release 2026-11-18.0; OpenStreetMap tags from Geofabrik's Illinois extract of 2026-11-25.",
+   "path": "data/jobs.tif",
+   "restriction": "open",
+   "retrieved": "2026-12-16",
+   "sha256": "4e06abeaa88a74edd953a583b24f0121d38e2d4f531f361241c8fbbb6ed1d4bb"
+  }
+ ],
+ "screened": {
+  "allowed": {},
+  "by": "ontology-core 0.7.4",
+  "not_screened": [],
+  "note": "A screen that passes means none of these were found in what it could read. It does not mean the files are safe.",
+  "rules": [
+   "O1",
+   "O2",
+   "O3",
+   "O4",
+   "O5",
+   "O6",
+   "O7",
+   "O8",
+   "O9"
+  ],
+  "waived": []
+ }
+}

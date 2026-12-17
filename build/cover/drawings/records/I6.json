@@ -1,0 +1,61 @@
+{
+ "id": "I6",
+ "source": "S2",
+ "timestamp": "2026-12-17T20:02:43Z",
+ "tool": "drw.intake 0.8.1",
+ "sha256": "4e06abeaa88a74edd953a583b24f0121d38e2d4f531f361241c8fbbb6ed1d4bb",
+ "bytes": 4196003,
+ "format": "GeoTIFF",
+ "epsg": 3435,
+ "crs_from": "file",
+ "placed": false,
+ "layers": [
+  {
+   "name": "jobs",
+   "geometry": "raster",
+   "features": 3958384,
+   "bounds": [
+    1090093.53046407,
+    1808404.6237224566,
+    1207941.0637974034,
+    1953023.75705579
+   ],
+   "fields": [],
+   "invalid": 0,
+   "epsg": 3435,
+   "raster": {
+    "band": 1,
+    "width": 1796,
+    "height": 2204,
+    "cell_size": [
+     65.61666666666667,
+     65.61666666666667
+    ],
+    "dtype": "float32",
+    "minimum": 0.0,
+    "maximum": 44724.0546875
+   }
+  }
+ ],
+ "findings": [
+  {
+   "metric": "crs.present",
+   "verdict": "pass",
+   "basis": "computed",
+   "source": "drw.intake",
+   "offending_ids": [],
+   "hint": ""
+  },
+  {
+   "metric": "raster.nodata",
+   "value": 1.0,
+   "verdict": "warn",
+   "basis": "computed",
+   "source": "drw.intake",
+   "offending_ids": [
+    "jobs"
+   ],
+   "hint": "these bands name no nodata value, so every cell is drawn as data: a cell meant to hold nothing will be painted. Give the file a nodata value where it is made"
+  }
+ ]
+}

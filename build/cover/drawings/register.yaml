@@ -96,7 +96,7 @@ lens:
       units: per hectare
       stops:
         - {value: 0, colour: "#000000"}
-        - {value: 80, colour: "#0a0a00"}
+        - {value: 80, colour: "#0a0a00", lettered: false}
         - {value: 160, colour: "#4d4d00"}
         - {value: 320, colour: "#a6a600"}
         - {value: 800, colour: "#ffff00"}
@@ -146,4 +146,15 @@ decisions:
       but does not correct.
       The owner's answer, 2026-12-16: "1.8MB. 5MB max. Issue the figure." The weight stands at 1:100,000, under
       a limit of 5 MB for the page's figures.
+    decided_by: person
+  - id: K2
+    question: "Issue F-01 (D11) to the public again, in place of M24's D10, as the image under the home page's cover on henryheligas.us?"
+    selected: [F-01]
+    audience: public
+    rationale: >-
+      The set moved to drw 0.8.1 on the owner's word (M25 to M28). 0.8.1 measures the legend's lettering, and the
+      residents key's 80 and 160 stood too close on a figure this size, so 80 is no longer lettered (M27). D11 passes
+      all 30 measures. Its two map images, the only part the page shows, are byte for byte those of D10, so a visitor
+      sees no change; issuing again lets the page draw from the set's current issue, and the set checks clean.
+      The owner's answer, 2026-12-17: "Re-issue, repoint page".
     decided_by: person

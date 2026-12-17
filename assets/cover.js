@@ -38,7 +38,7 @@ window.drawCover = function (svg, root) {
   // (plus-lighter), so the city glows where people live or work. A view's window is the frame at 1:100,000, so its image
   // covers the frame exactly. Cropped 1.5 mm inside the view's 0.18 mm neat line and placed the same distance in, so
   // nothing moves; the grids are zero that close to the frame.
-  const HEAT = { href: root + 'build/cover/drawings/issued/M24/sheets/F-01.svg', w: 731.11, h: 496.25,
+  const HEAT = { href: root + 'build/cover/drawings/issued/M29/sheets/F-01.svg', w: 731.11, h: 496.25,
     views: [[4, 8.36, 359.06, 440.74], [368.06, 8.36, 359.06, 440.74]] };
   const e = 1.5, k = W / HEAT.views[0][2];  // mm cut in, and cover units per figure mm
   const heat = HEAT.views.map(([x, y, w, h]) => `<g class="heat" filter="url(#cv-yellow)">` +

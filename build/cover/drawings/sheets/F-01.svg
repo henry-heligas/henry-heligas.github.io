@@ -45,7 +45,6 @@
 <linearGradient id="ramp-6d617463683a7265736964656e7473405331"><stop offset="0" stop-color="#000000"/><stop offset="0.1" stop-color="#0a0a00"/><stop offset="0.2" stop-color="#4d4d00"/><stop offset="0.4" stop-color="#a6a600"/><stop offset="1" stop-color="#ffff00"/></linearGradient>
 <rect x="4" y="469.79" width="60" height="2.5" fill="url(#ramp-6d617463683a7265736964656e7473405331)" stroke="#dddde2" stroke-width="0.13"/>
 <text x="4" y="475.29" font-size="2.79">0</text>
-<text x="10" y="475.29" font-size="2.79" text-anchor="middle">80</text>
 <text x="16" y="475.29" font-size="2.79" text-anchor="middle">160</text>
 <text x="28" y="475.29" font-size="2.79" text-anchor="middle">320</text>
 <text x="64" y="475.29" font-size="2.79" text-anchor="end">800</text>

@@ -1,6 +1,6 @@
 # The release of its tool this project runs on. Moving it to another release is the owner's
 # choice: `drw use VERSION --note WHY`. Written by the tool: do not edit it by hand.
 tool: "drw"
-version: "0.7.0"
-chosen: "2026-12-15"
-note: "pinned when the set was made"
+version: "0.8.1"
+chosen: "2026-12-17"
+note: "owner, 2026-12-17: 'Can we move the cover', after 'yes, cover set should be released at some point'; 0.8.1 measures the legend's lettering, and 0.8.0 could not be pinned (it said 0.7.0)"
